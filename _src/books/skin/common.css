@@ -1,0 +1,100 @@
+/* ── 공통: Pretendard · PDF 저장 ── */
+:root{
+  --kb-font:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+body{font-family:var(--kb-font);font-feature-settings:"ss06";letter-spacing:-.005em}
+button,input,select,textarea{font-family:inherit}
+
+/* 장 제목 옆 '이 장만 PDF' */
+.kb-chpdf{
+  display:inline-flex;align-items:center;gap:6px;vertical-align:middle;
+  font:600 12px/1 var(--kb-font);letter-spacing:0;
+  color:var(--kb-sub);background:transparent;border:1px solid var(--kb-line);
+  height:28px;padding:0 11px;border-radius:var(--kb-r-btn,999px);cursor:pointer;
+  transition:color .16s ease,border-color .16s ease,background-color .16s ease
+}
+.kb-chpdf svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+@media (hover:hover){.kb-chpdf:hover{color:var(--kb-accent);border-color:var(--kb-accent)}}
+.kb-chpdf-row{display:flex;justify-content:flex-end;margin:0 0 6px}
+
+/* 상단 'PDF로 저장' 버튼 (페이지마다 기존 버튼 클래스를 같이 씀) */
+.kb-pdfbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;margin-right:6px;vertical-align:-2px}
+
+@media (max-width:700px){
+  .top .kb-pdfbtn .kb-lbl{display:none}
+  .top .kb-pdfbtn svg,.top .kb-pdfbtn-like svg{margin:0!important}
+  .top .kb-pdfbtn-like .kb-lbl{display:none}
+  .top .btn,.top .top-btn{white-space:nowrap;padding-left:8px;padding-right:8px}
+  .top-in{gap:10px}
+  .top .brand,.top .mark{white-space:nowrap}
+  .top .brand span,.top .mark small{display:none}
+}
+
+/* PDF 선택 창 */
+.kb-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.kb-modal[hidden]{display:none}
+.kb-back{position:absolute;inset:0;background:rgba(10,12,16,.46);backdrop-filter:blur(3px);animation:kbFade .2s ease}
+.kb-box{
+  position:relative;width:min(760px,100%);max-height:min(86vh,860px);display:flex;flex-direction:column;
+  background:var(--kb-bg);color:var(--kb-ink);border:1px solid var(--kb-line);border-radius:var(--kb-r-box,16px);
+  box-shadow:0 24px 64px rgba(0,0,0,.22);animation:kbUp .26s cubic-bezier(.23,1,.32,1);font-family:var(--kb-font)
+}
+@keyframes kbFade{from{opacity:0}}
+@keyframes kbUp{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.kb-head{display:flex;align-items:center;gap:12px;padding:20px 24px 14px;border-bottom:1px solid var(--kb-line)}
+.kb-head h2{all:unset;font:800 20px/1.3 var(--kb-font);letter-spacing:-.02em;flex:1}
+.kb-x{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:999px;color:var(--kb-sub)}
+.kb-x:hover{background:var(--kb-soft)}
+.kb-x svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+.kb-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 24px;border-bottom:1px solid var(--kb-line);font-size:14px}
+.kb-link{all:unset;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--kb-accent)}
+.kb-link:hover{text-decoration:underline;text-underline-offset:3px}
+.kb-sw{margin-left:auto;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;color:var(--kb-ink)}
+.kb-sw input{appearance:none;width:34px;height:20px;border-radius:999px;background:var(--kb-line);position:relative;cursor:pointer;margin:0;transition:background .18s}
+.kb-sw input::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.kb-sw input:checked{background:var(--kb-accent)}
+.kb-sw input:checked::after{transform:translateX(14px)}
+.kb-list{overflow:auto;padding:8px 24px 16px;columns:2 300px;column-gap:28px}
+.kb-grp{break-inside:avoid;padding:10px 0 4px}
+.kb-grp>label{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px;color:var(--kb-sub);letter-spacing:.02em;margin:0 0 4px;cursor:pointer}
+.kb-it{display:flex;align-items:flex-start;gap:10px;padding:6px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;font-size:14.5px;line-height:1.45}
+.kb-it:hover{background:var(--kb-soft)}
+.kb-modal input[type=checkbox]:not(.kb-swi){appearance:none;flex:none;width:18px;height:18px;margin:1px 0 0;border:1.5px solid var(--kb-line2);border-radius:5px;display:grid;place-items:center;cursor:pointer;transition:background .14s,border-color .14s}
+.kb-modal input[type=checkbox]:not(.kb-swi):checked{background:var(--kb-accent);border-color:var(--kb-accent)}
+.kb-modal input[type=checkbox]:not(.kb-swi):checked::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.kb-modal input[type=checkbox]:not(.kb-swi):indeterminate{background:var(--kb-accent);border-color:var(--kb-accent)}
+.kb-modal input[type=checkbox]:not(.kb-swi):indeterminate::after{content:"";width:8px;height:2px;background:#fff}
+.kb-foot{display:flex;align-items:center;gap:14px;padding:14px 24px 18px;border-top:1px solid var(--kb-line)}
+.kb-hint{margin:0;flex:1;font-size:13px;color:var(--kb-sub);line-height:1.5}
+.kb-hint b{color:var(--kb-ink)}
+.kb-go{all:unset;cursor:pointer;font:700 15px/1 var(--kb-font);background:var(--kb-accent);color:var(--kb-on-accent,#fff);padding:13px 20px;border-radius:var(--kb-r-btn,999px);white-space:nowrap;transition:transform .16s,opacity .16s}
+.kb-go:active{transform:scale(.97)}
+.kb-go[disabled]{opacity:.4;cursor:default}
+.kb-count{font-variant-numeric:tabular-nums}
+@media (max-width:600px){.kb-foot{flex-direction:column;align-items:stretch}.kb-go{text-align:center}}
+
+/* 인쇄용 표지 */
+#kbCover{display:none}
+
+@media print{
+  @page{size:A4;margin:16mm 14mm 18mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
+  html,body{background:#fff!important}
+  body{font-size:10.5pt!important;line-height:1.7!important}
+  .kb-modal,.kb-chpdf,.kb-chpdf-row,.kb-pdfbtn,button{display:none!important}
+  .kb-off{display:none!important}
+  .kb-noans details,.kb-noans .kb-ansblock{display:none!important}
+  .kb-brk{break-before:page;page-break-before:always}
+  pre,code{white-space:pre-wrap!important;word-break:break-all!important;overflow:visible!important}
+  pre,table,figure,svg,.kb-keep,details,blockquote{break-inside:avoid;page-break-inside:avoid}
+  h1,h2,h3,h4,h5,summary{break-after:avoid;page-break-after:avoid}
+  p,li{orphans:3;widows:3}
+  a{text-decoration:none!important}
+  .rv,.reveal,.rv-wait,.rv-wait *{opacity:1!important;transform:none!important}
+  #kbCover{display:flex!important;flex-direction:column;justify-content:flex-end;min-height:250mm;break-after:page;page-break-after:always;font-family:var(--kb-font);color:#111}
+  #kbCover .k1{font:600 11pt var(--kb-font);color:#666;letter-spacing:.08em;margin:0 0 8mm}
+  #kbCover h1{font:800 34pt/1.15 var(--kb-font)!important;letter-spacing:-.03em;margin:0 0 6mm;color:#111!important}
+  #kbCover .k2{font:500 12pt var(--kb-font);color:#444;margin:0 0 14mm}
+  #kbCover ol{margin:0;padding:6mm 0 0;border-top:2px solid #111;columns:2;column-gap:10mm;font-size:10pt;line-height:1.8;list-style:none}
+  #kbCover .k3{margin:12mm 0 0;font-size:9pt;color:#888}
+}

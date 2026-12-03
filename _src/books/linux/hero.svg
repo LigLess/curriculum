@@ -1,0 +1,49 @@
+<svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg" role="img">
+<style>
+.hl-term{fill:#14171c}
+.hl-bar{fill:#232831}
+.hl-dot{fill:#3a414d}
+.hl-txt{font-family:var(--mono);font-size:14px;fill:#d9dde3}
+.hl-pr{fill:#7ee0a2}
+.hl-cmd{fill:#ffffff;font-weight:600}
+.hl-type{clip-path:inset(0 100% 0 0);animation:hlt 9s steps(34) infinite}
+@keyframes hlt{0%,4%{clip-path:inset(0 100% 0 0)}30%,100%{clip-path:inset(0 0 0 0)}}
+.hl-res{opacity:0;animation:hlr 9s infinite}
+@keyframes hlr{0%,78%{opacity:0}82%,97%{opacity:1}100%{opacity:0}}
+.hl-cur{fill:#7ee0a2;animation:hlc 1s steps(1) infinite}
+@keyframes hlc{50%{opacity:0}}
+.hl-box{fill:var(--paper);stroke:var(--line2);stroke-width:1.2}
+.hl-on{fill:var(--accent-soft);stroke:var(--hi);stroke-width:2;opacity:0}
+.hl-b1{animation:hlb 9s infinite 2.9s}.hl-b2{animation:hlb 9s infinite 4.4s}.hl-b3{animation:hlb 9s infinite 5.9s}
+@keyframes hlb{0%{opacity:0}3%,14%{opacity:1}18%,100%{opacity:0}}
+.hl-name{font-family:var(--mono);font-size:15px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.hl-sub{font-family:var(--font);font-size:12px;fill:var(--sub);text-anchor:middle}
+.hl-pipe{fill:none;stroke:var(--line2);stroke-width:2;stroke-dasharray:4 5}
+.hl-pk{fill:var(--hi);opacity:0}
+.hl-p1{animation:hlp1 9s infinite}.hl-p2{animation:hlp2 9s infinite}
+@keyframes hlp1{0%,40%{opacity:0;transform:translateX(0)}42%{opacity:1}54%{opacity:1;transform:translateX(66px)}56%,100%{opacity:0;transform:translateX(66px)}}
+@keyframes hlp2{0%,57%{opacity:0;transform:translateX(0)}59%{opacity:1}71%{opacity:1;transform:translateX(66px)}73%,100%{opacity:0;transform:translateX(66px)}}
+.hl-lbl{font-family:var(--font);font-size:12px;font-weight:700;fill:var(--sub);letter-spacing:.06em}
+</style>
+<rect class="hl-term" x="0" y="0" width="600" height="170" rx="14"/>
+<path class="hl-bar" d="M0 14 a14 14 0 0 1 14 -14 h572 a14 14 0 0 1 14 14 v16 h-600z"/>
+<circle class="hl-dot" cx="20" cy="15" r="5"/><circle class="hl-dot" cx="38" cy="15" r="5"/><circle class="hl-dot" cx="56" cy="15" r="5"/>
+<text class="hl-txt" x="22" y="64"><tspan class="hl-pr">user@ubuntu:~$ </tspan></text>
+<text class="hl-txt hl-cmd hl-type" x="150" y="64">grep 404 access.log | wc -l</text>
+<text class="hl-txt hl-res" x="22" y="92">37</text>
+<text class="hl-txt hl-res" x="22" y="120"><tspan class="hl-pr">user@ubuntu:~$ </tspan></text>
+<rect class="hl-cur hl-res" x="150" y="107" width="9" height="17"/>
+<text class="hl-txt" x="22" y="150" style="fill:#7c8592;font-size:12.5px"># 404 에러가 몇 번 났는지 센다</text>
+
+<text class="hl-lbl" x="4" y="214">파이프 |</text>
+<path class="hl-pipe" d="M180 290 H246 M384 290 H450"/>
+<rect class="hl-box" x="30" y="242" width="150" height="96" rx="12"/><rect class="hl-on hl-b1" x="30" y="242" width="150" height="96" rx="12"/>
+<rect class="hl-box" x="246" y="242" width="138" height="96" rx="12"/><rect class="hl-on hl-b2" x="246" y="242" width="138" height="96" rx="12"/>
+<rect class="hl-box" x="450" y="242" width="120" height="96" rx="12"/><rect class="hl-on hl-b3" x="450" y="242" width="120" height="96" rx="12"/>
+<text class="hl-name" x="105" y="286">access.log</text><text class="hl-sub" x="105" y="310">로그 10,000줄</text>
+<text class="hl-name" x="315" y="286">grep 404</text><text class="hl-sub" x="315" y="310">404가 든 줄만</text>
+<text class="hl-name" x="510" y="286">wc -l</text><text class="hl-sub" x="510" y="310">줄 수 세기</text>
+<g class="hl-pk hl-p1"><rect x="180" y="284" width="16" height="12" rx="3"/><rect x="198" y="284" width="10" height="12" rx="3" opacity=".6"/></g>
+<g class="hl-pk hl-p2"><rect x="384" y="284" width="12" height="12" rx="3"/></g>
+<text class="hl-sub" x="300" y="370">앞 명령의 출력이 다음 명령의 입력으로 흘러간다</text>
+</svg>

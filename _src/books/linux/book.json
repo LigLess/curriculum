@@ -1,0 +1,5 @@
+{"file":"linux.html","doc_title":"리눅스 교본 — 명령어부터 서버 관리까지","title":"리눅스, 명령어부터 서버 관리까지","title_html":"리눅스, 명령어부터<br>서버 관리까지",
+"kicker":"리눅스 교본","sub":"실무 사용법 + 리눅스마스터 2급 포인트",
+"desc":"터미널을 처음 여는 사람 기준으로 정리했다. 실무에서 쓰는 순서대로 배우고, 리눅스마스터 2급에 나오는 내용은 '시험 포인트'로 따로 표시했다.",
+"stat3":["2급","리눅스마스터 포인트 표시"],
+"css":":root{--accent:#1f2937;--accent-soft:#f1f3f5;--hi:#f5b301;--on-accent:#ffffff}:root[data-theme=dark]{--accent:#f5b301;--accent-soft:#2a2614;--on-accent:#16181c;--hi:#f5b301}@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--accent:#f5b301;--accent-soft:#2a2614;--on-accent:#16181c;--hi:#f5b301}}"}

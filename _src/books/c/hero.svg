@@ -1,0 +1,65 @@
+<svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg" role="img">
+<style>
+.hc-panel{fill:var(--out-bg)}
+.hc-code{font-family:var(--mono);font-size:14px;fill:#c9d1db}
+.hc-kw{fill:#d0a2ef}.hc-num{fill:#f0a874}.hc-str{fill:#8fd3a5}.hc-cm{fill:#7c8592}
+.hc-hl{fill:#ffffff;opacity:0}
+.hc-l1{animation:hcl 8s infinite 0s}.hc-l2{animation:hcl 8s infinite 2s}.hc-l3{animation:hcl 8s infinite 4s}.hc-l4{animation:hcl 8s infinite 6s}
+@keyframes hcl{0%,2%{opacity:0}5%,22%{opacity:.09}25%,100%{opacity:0}}
+.hc-cell{fill:var(--paper);stroke:var(--line2);stroke-width:1.2}
+.hc-name{font-family:var(--font);font-size:13px;font-weight:700;fill:var(--ink)}
+.hc-addr{font-family:var(--mono);font-size:11.5px;fill:var(--sub)}
+.hc-val{font-family:var(--mono);font-size:20px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.hc-a{stroke:var(--accent);stroke-width:2;fill:var(--accent-soft)}
+.hc-v10{animation:hcv10 8s infinite}.hc-v20{animation:hcv20 8s infinite;fill:var(--accent)}
+@keyframes hcv10{0%,52%{opacity:1}56%,96%{opacity:0}100%{opacity:1}}
+@keyframes hcv20{0%,52%{opacity:0}56%,96%{opacity:1}100%{opacity:0}}
+.hc-pcell{animation:hcp 8s infinite}
+@keyframes hcp{0%,26%{opacity:0}30%,96%{opacity:1}100%{opacity:0}}
+.hc-arrow{fill:none;stroke:var(--hi);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:hca 8s infinite}
+@keyframes hca{0%,30%{stroke-dashoffset:260}42%,96%{stroke-dashoffset:0}100%{stroke-dashoffset:260}}
+.hc-head{fill:var(--hi);animation:hch 8s infinite}
+@keyframes hch{0%,40%{opacity:0}43%,96%{opacity:1}100%{opacity:0}}
+.hc-pulse{fill:none;stroke:var(--accent);stroke-width:2;opacity:0;transform-origin:150px 268px;animation:hcpu 8s infinite}
+@keyframes hcpu{0%,52%{opacity:0;transform:scale(1)}55%{opacity:.8}66%,100%{opacity:0;transform:scale(1.18)}}
+.hc-outv{animation:hco 8s infinite}
+@keyframes hco{0%,76%{opacity:0}80%,96%{opacity:1}100%{opacity:0}}
+.hc-lbl{font-family:var(--font);font-size:12px;font-weight:700;fill:var(--sub);letter-spacing:.06em}
+</style>
+<rect class="hc-panel" x="0" y="0" width="600" height="150" rx="14"/>
+<text class="hc-lbl" x="22" y="26" style="fill:#8f98a6">main.c</text>
+<rect class="hc-hl hc-l1" x="10" y="38" width="580" height="24" rx="5"/>
+<rect class="hc-hl hc-l2" x="10" y="62" width="580" height="24" rx="5"/>
+<rect class="hc-hl hc-l3" x="10" y="86" width="580" height="24" rx="5"/>
+<rect class="hc-hl hc-l4" x="10" y="110" width="580" height="24" rx="5"/>
+<text class="hc-code" x="22" y="55"><tspan class="hc-kw">int</tspan> a = <tspan class="hc-num">10</tspan>;</text>
+<text class="hc-code" x="22" y="79"><tspan class="hc-kw">int</tspan> *p = &amp;a;      <tspan class="hc-cm">// p에 a의 주소를 담는다</tspan></text>
+<text class="hc-code" x="22" y="103">*p = <tspan class="hc-num">20</tspan>;          <tspan class="hc-cm">// p가 가리키는 곳에 20</tspan></text>
+<text class="hc-code" x="22" y="127">printf(<tspan class="hc-str">"%d"</tspan>, a);  <tspan class="hc-cm">// </tspan><tspan class="hc-num hc-outv">20</tspan></text>
+
+<text class="hc-lbl" x="4" y="196">메모리</text>
+<g>
+  <rect class="hc-cell hc-a" x="96" y="222" width="108" height="92" rx="10"/>
+  <text class="hc-name" x="110" y="244">a</text>
+  <text class="hc-val hc-v10" x="150" y="284">10</text>
+  <text class="hc-val hc-v20" x="150" y="284">20</text>
+  <text class="hc-addr" x="150" y="336" text-anchor="middle">0x1000</text>
+  <rect class="hc-pulse" x="96" y="222" width="108" height="92" rx="10"/>
+</g>
+<g>
+  <rect class="hc-cell" x="222" y="222" width="108" height="92" rx="10"/>
+  <text class="hc-name" x="236" y="244" style="fill:var(--sub)">b</text>
+  <text class="hc-val" x="276" y="284" style="fill:var(--sub)">3</text>
+  <text class="hc-addr" x="276" y="336" text-anchor="middle">0x1004</text>
+</g>
+<g>
+  <rect class="hc-cell" x="400" y="222" width="150" height="92" rx="10"/>
+  <text class="hc-name" x="414" y="244">p</text>
+  <text class="hc-val hc-pcell" x="475" y="284" style="font-size:18px">0x1000</text>
+  <text class="hc-addr" x="475" y="336" text-anchor="middle">0x2000</text>
+</g>
+<path class="hc-arrow" d="M440 222 C 420 176, 220 172, 168 216"/>
+<path class="hc-head" d="M160 222 L 162 208 L 174 216 Z"/>
+<line x1="96" y1="356" x2="550" y2="356" stroke="var(--line)" stroke-dasharray="3 5"/>
+<text class="hc-addr" x="96" y="374">변수는 메모리 한 칸, 포인터는 그 칸의 주소를 담는 변수</text>
+</svg>
