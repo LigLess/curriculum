@@ -287,6 +287,149 @@ figure.fig figcaption{font-size:14px; color:var(--mute); margin-top:10px; positi
   *{transition-duration:1ms!important}
 }
 </style>
+<!--kb:start-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="kb-skin">
+/* ── 공통: Pretendard · PDF 저장 ── */
+:root{
+  --kb-font:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+body{font-family:var(--kb-font);font-feature-settings:"ss06";letter-spacing:-.005em}
+button,input,select,textarea{font-family:inherit}
+
+/* 장 제목 옆 '이 장만 PDF' */
+.kb-chpdf{
+  display:inline-flex;align-items:center;gap:6px;vertical-align:middle;
+  font:600 12px/1 var(--kb-font);letter-spacing:0;
+  color:var(--kb-sub);background:transparent;border:1px solid var(--kb-line);
+  height:28px;padding:0 11px;border-radius:var(--kb-r-btn,999px);cursor:pointer;
+  transition:color .16s ease,border-color .16s ease,background-color .16s ease
+}
+.kb-chpdf svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+@media (hover:hover){.kb-chpdf:hover{color:var(--kb-accent);border-color:var(--kb-accent)}}
+.kb-chpdf-row{display:flex;justify-content:flex-end;margin:0 0 6px}
+
+/* 상단 'PDF로 저장' 버튼 (페이지마다 기존 버튼 클래스를 같이 씀) */
+.kb-pdfbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;margin-right:6px;vertical-align:-2px}
+
+@media (max-width:700px){
+  .top .kb-pdfbtn .kb-lbl{display:none}
+  .top .kb-pdfbtn svg,.top .kb-pdfbtn-like svg{margin:0!important}
+  .top .kb-pdfbtn-like .kb-lbl{display:none}
+  .top .btn,.top .top-btn{white-space:nowrap;padding-left:8px;padding-right:8px}
+  .top-in{gap:10px}
+  .top .brand,.top .mark{white-space:nowrap}
+  .top .brand span,.top .mark small{display:none}
+}
+
+/* PDF 선택 창 */
+.kb-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.kb-modal[hidden]{display:none}
+.kb-back{position:absolute;inset:0;background:rgba(10,12,16,.46);backdrop-filter:blur(3px);animation:kbFade .2s ease}
+.kb-box{
+  position:relative;width:min(760px,100%);max-height:min(86vh,860px);display:flex;flex-direction:column;
+  background:var(--kb-bg);color:var(--kb-ink);border:1px solid var(--kb-line);border-radius:var(--kb-r-box,16px);
+  box-shadow:0 24px 64px rgba(0,0,0,.22);animation:kbUp .26s cubic-bezier(.23,1,.32,1);font-family:var(--kb-font)
+}
+@keyframes kbFade{from{opacity:0}}
+@keyframes kbUp{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.kb-head{display:flex;align-items:center;gap:12px;padding:20px 24px 14px;border-bottom:1px solid var(--kb-line)}
+.kb-head h2{all:unset;font:800 20px/1.3 var(--kb-font);letter-spacing:-.02em;flex:1}
+.kb-x{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:999px;color:var(--kb-sub)}
+.kb-x:hover{background:var(--kb-soft)}
+.kb-x svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+.kb-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 24px;border-bottom:1px solid var(--kb-line);font-size:14px}
+.kb-link{all:unset;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--kb-accent)}
+.kb-link:hover{text-decoration:underline;text-underline-offset:3px}
+.kb-sw{margin-left:auto;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;color:var(--kb-ink)}
+.kb-sw input{appearance:none;width:34px;height:20px;border-radius:999px;background:var(--kb-line);position:relative;cursor:pointer;margin:0;transition:background .18s}
+.kb-sw input::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.kb-sw input:checked{background:var(--kb-accent)}
+.kb-sw input:checked::after{transform:translateX(14px)}
+.kb-list{overflow:auto;padding:8px 24px 16px;columns:2 300px;column-gap:28px}
+.kb-grp{break-inside:avoid;padding:10px 0 4px}
+.kb-grp>label{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px;color:var(--kb-sub);letter-spacing:.02em;margin:0 0 4px;cursor:pointer}
+.kb-it{display:flex;align-items:flex-start;gap:10px;padding:6px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;font-size:14.5px;line-height:1.45}
+.kb-it:hover{background:var(--kb-soft)}
+.kb-modal input[type=checkbox]:not(.kb-swi){appearance:none;flex:none;width:18px;height:18px;margin:1px 0 0;border:1.5px solid var(--kb-line2);border-radius:5px;display:grid;place-items:center;cursor:pointer;transition:background .14s,border-color .14s}
+.kb-modal input[type=checkbox]:not(.kb-swi):checked{background:var(--kb-accent);border-color:var(--kb-accent)}
+.kb-modal input[type=checkbox]:not(.kb-swi):checked::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.kb-modal input[type=checkbox]:not(.kb-swi):indeterminate{background:var(--kb-accent);border-color:var(--kb-accent)}
+.kb-modal input[type=checkbox]:not(.kb-swi):indeterminate::after{content:"";width:8px;height:2px;background:#fff}
+.kb-foot{display:flex;align-items:center;gap:14px;padding:14px 24px 18px;border-top:1px solid var(--kb-line)}
+.kb-hint{margin:0;flex:1;font-size:13px;color:var(--kb-sub);line-height:1.5}
+.kb-hint b{color:var(--kb-ink)}
+.kb-go{all:unset;cursor:pointer;font:700 15px/1 var(--kb-font);background:var(--kb-accent);color:var(--kb-on-accent,#fff);padding:13px 20px;border-radius:var(--kb-r-btn,999px);white-space:nowrap;transition:transform .16s,opacity .16s}
+.kb-go:active{transform:scale(.97)}
+.kb-go[disabled]{opacity:.4;cursor:default}
+.kb-count{font-variant-numeric:tabular-nums}
+@media (max-width:600px){.kb-foot{flex-direction:column;align-items:stretch}.kb-go{text-align:center}}
+
+/* 인쇄용 표지 */
+#kbCover{display:none}
+
+@media print{
+  @page{size:A4;margin:16mm 14mm 18mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
+  html,body{background:#fff!important}
+  body{font-size:10.5pt!important;line-height:1.7!important}
+  .kb-modal,.kb-chpdf,.kb-chpdf-row,.kb-pdfbtn,button{display:none!important}
+  .kb-off{display:none!important}
+  .kb-noans details,.kb-noans .kb-ansblock{display:none!important}
+  .kb-brk{break-before:page;page-break-before:always}
+  pre,code{white-space:pre-wrap!important;word-break:break-all!important;overflow:visible!important}
+  pre,table,figure,svg,.kb-keep,details,blockquote{break-inside:avoid;page-break-inside:avoid}
+  h1,h2,h3,h4,h5,summary{break-after:avoid;page-break-after:avoid}
+  p,li{orphans:3;widows:3}
+  a{text-decoration:none!important}
+  .rv,.reveal,.rv-wait,.rv-wait *{opacity:1!important;transform:none!important}
+  #kbCover{display:flex!important;flex-direction:column;justify-content:flex-end;min-height:250mm;break-after:page;page-break-after:always;font-family:var(--kb-font);color:#111}
+  #kbCover .k1{font:600 11pt var(--kb-font);color:#666;letter-spacing:.08em;margin:0 0 8mm}
+  #kbCover h1{font:800 34pt/1.15 var(--kb-font)!important;letter-spacing:-.03em;margin:0 0 6mm;color:#111!important}
+  #kbCover .k2{font:500 12pt var(--kb-font);color:#444;margin:0 0 14mm}
+  #kbCover ol{margin:0;padding:6mm 0 0;border-top:2px solid #111;columns:2;column-gap:10mm;font-size:10pt;line-height:1.8;list-style:none}
+  #kbCover .k3{margin:12mm 0 0;font-size:9pt;color:#888}
+}
+
+/* ── 자바: 화이트 · Pretendard · 넓은 배치 ── */
+:root{
+  --serif:var(--kb-font); --sans:var(--kb-font);
+  --paper:#F5F6F8; --paper-2:#EBEDF0; --line:#E4E6EA; --mute:#6B7280; --ink-2:#343841;
+  --kb-bg:var(--bg); --kb-ink:var(--ink); --kb-sub:var(--mute); --kb-line:var(--line); --kb-line2:#C5CAD2;
+  --kb-accent:var(--accent); --kb-soft:var(--paper); --kb-r-btn:0; --kb-r-box:0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --paper:#161618; --paper-2:#202023; --line:#2A2A2D; --mute:#8E8D92; --ink-2:#C9C8C3; --kb-line2:#46464b }
+}
+:root[data-theme="dark"]{ --paper:#161618; --paper-2:#202023; --line:#2A2A2D; --mute:#8E8D92; --ink-2:#C9C8C3; --kb-line2:#46464b }
+
+.top-in{max-width:none}
+.shell{max-width:none;gap:clamp(32px,3.4vw,64px);padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+main{max-width:none}
+.top{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.top-in{gap:10px}
+.hero-word,.part h2,.part .ghost,.ch-h .no{font-weight:900;letter-spacing:-.05em}
+.ch-h h2,.hero h1{font-weight:800;letter-spacing:-.035em}
+h3{font-weight:700;letter-spacing:-.025em}
+.kb-chpdf-row{margin:0 0 4px}
+
+@media print{
+  .top,.toc,.hero,.end{display:none!important}
+  .shell{display:block!important;padding:0!important}
+  main{padding:0!important}
+  .part{background:none!important;color:#111!important;border-top:4px solid #111;padding:10mm 0 0!important;margin:0 0 8mm!important;min-height:0!important}
+  .part h2{color:#111!important}
+  .part p{color:#444!important}
+  .part .pn{color:var(--accent)!important}
+  .part .ghost{display:none!important}
+  .ch-h{margin-top:0}
+}
+@media (max-width:700px){
+  .shell,.top{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+
+</style>
+<!--kb:end-->
 </head>
 <body>
 
@@ -4626,5 +4769,180 @@ rs.getInt(<span class="t-n">1</span>)</code></pre></div>
 })();
 </script>
 
+<!--kb:start-->
+<script id="kb-pdf">
+window.__KB__={"toc": "#toc", "groupSel": "li.toc-part", "linkSel": "a", "headSel": ".ch-h", "partSel": ".part", "partSibling": true, "keepWithPart": true, "btnHost": ".top-in", "btnBefore": "#themeBtn", "btnClass": "top-btn", "hasAns": true, "ansSel": "details.ans", "title": "자바, 설치부터 Oracle 연결까지", "kicker": "Java Note", "sub": "처음부터 끝까지, 자바 한 권"};
+
+(function(){
+  var C = window.__KB__ || {};
+  var ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>';
+  var toc = document.querySelector(C.toc);
+  if (!toc) return;
+
+  /* 1. 목차에서 단원 목록 만들기 */
+  var groups = [], cur = null;
+  Array.prototype.forEach.call(toc.querySelectorAll(C.groupSel + ',' + C.linkSel), function(el){
+    if (el.matches(C.groupSel)) { cur = {name: el.textContent.trim(), units: []}; groups.push(cur); return; }
+    var id = (el.getAttribute('href') || '').replace(/^#/, '');
+    var t = id && document.getElementById(id);
+    if (!t) return;
+    if (!cur) { cur = {name: '', units: []}; groups.push(cur); }
+    var name = el.textContent.replace(/\s+/g, ' ').trim();
+    var tn = el.querySelector('.tn');
+    if (tn) name = tn.textContent.trim() + '. ' + name.replace(tn.textContent.trim(), '').trim();
+    cur.units.push({id: id, el: t, name: name});
+  });
+  groups = groups.filter(function(g){ return g.units.length; });
+  var units = [];
+  groups.forEach(function(g){ units = units.concat(g.units); });
+  var parts = C.partSel ? Array.prototype.slice.call(document.querySelectorAll(C.partSel)) : [];
+
+  /* 2. 상단 'PDF로 저장' 버튼과 장마다 '이 장만 PDF' 버튼 */
+  var host = document.querySelector(C.btnHost);
+  if (host) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = (C.btnClass || '') + ' kb-pdfbtn';
+    b.innerHTML = ICON + '<span class="kb-lbl">PDF로 저장</span>'; b.setAttribute('aria-label', 'PDF로 저장');
+    b.addEventListener('click', function(){ openModal(); });
+    if (C.btnBefore && host.querySelector(C.btnBefore)) host.insertBefore(b, host.querySelector(C.btnBefore));
+    else host.appendChild(b);
+  }
+  units.forEach(function(u){
+    var h = C.headSel ? u.el.querySelector(C.headSel) : null;
+    if (!h) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'kb-chpdf';
+    b.innerHTML = ICON + '이 장만 PDF';
+    b.addEventListener('click', function(){ openModal([u.id]); });
+    var row = document.createElement('div'); row.className = 'kb-chpdf-row'; row.appendChild(b);
+    h.parentNode.insertBefore(row, h);
+  });
+
+  /* 3. 선택 창 */
+  var m = document.createElement('div');
+  m.className = 'kb-modal'; m.hidden = true;
+  m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'kbT');
+  var list = groups.map(function(g, gi){
+    return '<div class="kb-grp">' + (g.name ? '<label><input type="checkbox" data-g="' + gi + '">' + g.name + '</label>' : '') +
+      g.units.map(function(u){
+        return '<label class="kb-it"><input type="checkbox" value="' + u.id + '" data-gi="' + gi + '" checked><span>' + u.name + '</span></label>';
+      }).join('') + '</div>';
+  }).join('');
+  m.innerHTML =
+    '<div class="kb-back" data-x></div><div class="kb-box">' +
+    '<div class="kb-head"><h2 id="kbT">PDF로 저장할 단원</h2><button type="button" class="kb-x" data-x aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>' +
+    '<div class="kb-tools"><button type="button" class="kb-link" data-all="1">전체 선택</button><button type="button" class="kb-link" data-all="0">전체 해제</button>' +
+    (C.hasAns ? '<label class="kb-sw"><input type="checkbox" class="kb-swi" id="kbAns" checked> 정답·해설 함께 넣기</label>' : '') + '</div>' +
+    '<div class="kb-list">' + list + '</div>' +
+    '<div class="kb-foot"><p class="hint kb-hint">인쇄 창에서 <b>대상: PDF로 저장</b>, 용지 <b>A4</b>를 고르세요. 단원마다 새 페이지에서 시작합니다.</p>' +
+    '<button type="button" class="kb-go"><span class="kb-count"></span>개 단원 PDF로 저장</button></div></div>';
+  document.body.appendChild(m);
+  var boxes = Array.prototype.slice.call(m.querySelectorAll('input[value]'));
+  var gboxes = Array.prototype.slice.call(m.querySelectorAll('input[data-g]'));
+  var go = m.querySelector('.kb-go'), cnt = m.querySelector('.kb-count');
+  function sync(){
+    var n = boxes.filter(function(x){ return x.checked; }).length;
+    cnt.textContent = n; go.disabled = !n;
+    gboxes.forEach(function(g){
+      var mine = boxes.filter(function(x){ return x.dataset.gi === g.dataset.g; });
+      var on = mine.filter(function(x){ return x.checked; }).length;
+      g.checked = on === mine.length; g.indeterminate = on > 0 && on < mine.length;
+    });
+  }
+  m.addEventListener('change', function(e){
+    var t = e.target;
+    if (t.dataset.g !== undefined) boxes.forEach(function(x){ if (x.dataset.gi === t.dataset.g) x.checked = t.checked; });
+    sync();
+  });
+  m.addEventListener('click', function(e){
+    if (e.target.closest('[data-x]')) closeModal();
+    var a = e.target.closest('[data-all]');
+    if (a) { boxes.forEach(function(x){ x.checked = a.dataset.all === '1'; }); sync(); }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !m.hidden) closeModal(); });
+  var lastFocus = null;
+  function openModal(only){
+    lastFocus = document.activeElement;
+    boxes.forEach(function(x){ x.checked = only ? only.indexOf(x.value) > -1 : true; });
+    sync(); m.hidden = false; go.focus();
+  }
+  function closeModal(){ m.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+
+  /* 4. 인쇄 */
+  var saved = null;
+  go.addEventListener('click', function(){
+    var pick = {};
+    boxes.forEach(function(x){ if (x.checked) pick[x.value] = 1; });
+    closeModal();
+    prepare(pick, !C.hasAns || m.querySelector('#kbAns').checked);
+    setTimeout(function(){ window.print(); }, 60);
+  });
+  function prepare(pick, withAns){
+    var root = document.documentElement;
+    saved = {theme: root.getAttribute('data-theme'), open: []};
+    root.setAttribute('data-theme', 'light');
+    var first = true, picked = [];
+    function brk(el){ if (first) { first = false; el.classList.remove('kb-brk'); } else el.classList.add('kb-brk'); }
+    // 파트 표지는 그 파트에 고른 단원이 있을 때만
+    var partOf = new Map();
+    parts.forEach(function(p){
+      var mine = units.filter(function(u){
+        if (p.contains(u.el)) return true;
+        if (C.partSibling) { // 파트 표지 뒤에 이어지는 단원들
+          for (var n = p.nextElementSibling; n && !n.matches(C.partSel); n = n.nextElementSibling) if (n === u.el) return true;
+        }
+        return false;
+      });
+      partOf.set(p, mine);
+    });
+    var order = Array.prototype.slice.call(document.querySelectorAll(C.partSel ? C.partSel + ',' + units.map(function(u){ return '#' + CSS.escape(u.id); }).join(',') : units.map(function(u){ return '#' + CSS.escape(u.id); }).join(',')));
+    var pending = false;
+    order.forEach(function(el){
+      if (partOf.has(el)) {
+        var any = partOf.get(el).some(function(u){ return pick[u.id]; });
+        el.classList.toggle('kb-off', !any);
+        var head = C.partHead ? el.querySelector(C.partHead) : el;
+        if (any && head) { brk(head); pending = true; }
+        return;
+      }
+      var u = units.filter(function(x){ return x.el === el; })[0];
+      var on = !!pick[u.id];
+      el.classList.toggle('kb-off', !on);
+      if (on) {
+        picked.push(u.name);
+        if (pending && C.keepWithPart) { el.classList.remove('kb-brk'); first = false; } else brk(el);
+        pending = false;
+      }
+    });
+    (C.hide || []).forEach(function(s){ document.querySelectorAll(s).forEach(function(e){ e.classList.add('kb-off', 'kb-tmp'); }); });
+    document.body.classList.toggle('kb-noans', !withAns);
+    if (withAns) document.querySelectorAll(C.ansSel || 'details').forEach(function(d){ if (!d.open) { saved.open.push(d); d.open = true; } });
+    var cv = document.getElementById('kbCover');
+    if (!cv) { cv = document.createElement('section'); cv.id = 'kbCover'; document.body.insertBefore(cv, document.body.firstChild); }
+    cv.innerHTML = '<p class="k1">' + (C.kicker || '교본') + '</p><h1>' + (C.title || document.title) + '</h1>' +
+      (C.sub ? '<p class="k2">' + C.sub + '</p>' : '') +
+      '<ol>' + picked.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ol>' +
+      '<p class="k3">' + (withAns ? '정답·해설 포함' : '정답·해설 제외') + ' · ' + new Date().toLocaleDateString('ko-KR') + ' 저장</p>';
+  }
+  function restore(){
+    if (!saved) return;
+    var root = document.documentElement;
+    if (saved.theme) root.setAttribute('data-theme', saved.theme); else root.removeAttribute('data-theme');
+    saved.open.forEach(function(d){ d.open = false; });
+    document.querySelectorAll('.kb-off,.kb-brk').forEach(function(e){ e.classList.remove('kb-off', 'kb-brk', 'kb-tmp'); });
+    document.body.classList.remove('kb-noans');
+    saved = null;
+  }
+  window.addEventListener('beforeprint', function(){
+    if (saved) return;
+    var all = {}; units.forEach(function(u){ all[u.id] = 1; });
+    prepare(all, true);
+  });
+  window.addEventListener('afterprint', restore);
+  window.__kbPrepare = prepare; window.__kbRestore = restore;
+})();
+
+</script>
+<!--kb:end-->
 </body>
 </html>
