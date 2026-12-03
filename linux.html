@@ -1,0 +1,3861 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>리눅스 교본 — 명령어부터 서버 관리까지</title>
+<meta name="description" content="터미널을 처음 여는 사람 기준으로 정리했다. 실무에서 쓰는 순서대로 배우고, 리눅스마스터 2급에 나오는 내용은 &#x27;시험 포인트&#x27;로 따로 표시했다.">
+<meta property="og:title" content="리눅스 교본 — 명령어부터 서버 관리까지">
+<meta property="og:description" content="터미널을 처음 여는 사람 기준으로 정리했다. 실무에서 쓰는 순서대로 배우고, 리눅스마스터 2급에 나오는 내용은 &#x27;시험 포인트&#x27;로 따로 표시했다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ── 공통: Pretendard · PDF 저장 ── */
+:root{
+  --kb-font:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+body{font-family:var(--kb-font);font-feature-settings:"ss06";letter-spacing:-.005em}
+button,input,select,textarea{font-family:inherit}
+
+/* 장 제목 옆 '이 장만 PDF' */
+.kb-chpdf{
+  display:inline-flex;align-items:center;gap:6px;vertical-align:middle;
+  font:600 12px/1 var(--kb-font);letter-spacing:0;
+  color:var(--kb-sub);background:transparent;border:1px solid var(--kb-line);
+  height:28px;padding:0 11px;border-radius:var(--kb-r-btn,999px);cursor:pointer;
+  transition:color .16s ease,border-color .16s ease,background-color .16s ease
+}
+.kb-chpdf svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+@media (hover:hover){.kb-chpdf:hover{color:var(--kb-accent);border-color:var(--kb-accent)}}
+.kb-chpdf-row{display:flex;justify-content:flex-end;margin:0 0 6px}
+
+/* 상단 'PDF로 저장' 버튼 (페이지마다 기존 버튼 클래스를 같이 씀) */
+.kb-pdfbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;margin-right:6px;vertical-align:-2px}
+
+@media (max-width:700px){
+  .top .kb-pdfbtn .kb-lbl{display:none}
+  .top .kb-pdfbtn svg,.top .kb-pdfbtn-like svg{margin:0!important}
+  .top .kb-pdfbtn-like .kb-lbl{display:none}
+  .top .btn,.top .top-btn{white-space:nowrap;padding-left:8px;padding-right:8px}
+  .top-in{gap:10px}
+  .top .brand,.top .mark{white-space:nowrap}
+  .top .brand span,.top .mark small{display:none}
+}
+
+/* PDF 선택 창 */
+.kb-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.kb-modal[hidden]{display:none}
+.kb-back{position:absolute;inset:0;background:rgba(10,12,16,.46);backdrop-filter:blur(3px);animation:kbFade .2s ease}
+.kb-box{
+  position:relative;width:min(760px,100%);max-height:min(86vh,860px);display:flex;flex-direction:column;
+  background:var(--kb-bg);color:var(--kb-ink);border:1px solid var(--kb-line);border-radius:var(--kb-r-box,16px);
+  box-shadow:0 24px 64px rgba(0,0,0,.22);animation:kbUp .26s cubic-bezier(.23,1,.32,1);font-family:var(--kb-font)
+}
+@keyframes kbFade{from{opacity:0}}
+@keyframes kbUp{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.kb-head{display:flex;align-items:center;gap:12px;padding:20px 24px 14px;border-bottom:1px solid var(--kb-line)}
+.kb-head h2{all:unset;font:800 20px/1.3 var(--kb-font);letter-spacing:-.02em;flex:1}
+.kb-x{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:999px;color:var(--kb-sub)}
+.kb-x:hover{background:var(--kb-soft)}
+.kb-x svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+.kb-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 24px;border-bottom:1px solid var(--kb-line);font-size:14px}
+.kb-link{all:unset;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--kb-accent)}
+.kb-link:hover{text-decoration:underline;text-underline-offset:3px}
+.kb-sw{margin-left:auto;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;color:var(--kb-ink)}
+.kb-sw input{appearance:none;width:34px;height:20px;border-radius:999px;background:var(--kb-line);position:relative;cursor:pointer;margin:0;transition:background .18s}
+.kb-sw input::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.kb-sw input:checked{background:var(--kb-accent)}
+.kb-sw input:checked::after{transform:translateX(14px)}
+.kb-list{overflow:auto;padding:8px 24px 16px;columns:2 300px;column-gap:28px}
+.kb-grp{break-inside:avoid;padding:10px 0 4px}
+.kb-grp>label{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px;color:var(--kb-sub);letter-spacing:.02em;margin:0 0 4px;cursor:pointer}
+.kb-it{display:flex;align-items:flex-start;gap:10px;padding:6px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;font-size:14.5px;line-height:1.45}
+.kb-it:hover{background:var(--kb-soft)}
+.kb-modal input[type=checkbox]:not(.kb-swi){appearance:none;flex:none;width:18px;height:18px;margin:1px 0 0;border:1.5px solid var(--kb-line2);border-radius:5px;display:grid;place-items:center;cursor:pointer;transition:background .14s,border-color .14s}
+.kb-modal input[type=checkbox]:not(.kb-swi):checked{background:var(--kb-accent);border-color:var(--kb-accent)}
+.kb-modal input[type=checkbox]:not(.kb-swi):checked::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.kb-modal input[type=checkbox]:not(.kb-swi):indeterminate{background:var(--kb-accent);border-color:var(--kb-accent)}
+.kb-modal input[type=checkbox]:not(.kb-swi):indeterminate::after{content:"";width:8px;height:2px;background:#fff}
+.kb-foot{display:flex;align-items:center;gap:14px;padding:14px 24px 18px;border-top:1px solid var(--kb-line)}
+.kb-hint{margin:0;flex:1;font-size:13px;color:var(--kb-sub);line-height:1.5}
+.kb-hint b{color:var(--kb-ink)}
+.kb-go{all:unset;cursor:pointer;font:700 15px/1 var(--kb-font);background:var(--kb-accent);color:var(--kb-on-accent,#fff);padding:13px 20px;border-radius:var(--kb-r-btn,999px);white-space:nowrap;transition:transform .16s,opacity .16s}
+.kb-go:active{transform:scale(.97)}
+.kb-go[disabled]{opacity:.4;cursor:default}
+.kb-count{font-variant-numeric:tabular-nums}
+@media (max-width:600px){.kb-foot{flex-direction:column;align-items:stretch}.kb-go{text-align:center}}
+
+/* 인쇄용 표지 */
+#kbCover{display:none}
+
+@media print{
+  @page{size:A4;margin:16mm 14mm 18mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
+  html,body{background:#fff!important}
+  body{font-size:10.5pt!important;line-height:1.7!important}
+  .kb-modal,.kb-chpdf,.kb-chpdf-row,.kb-pdfbtn,button{display:none!important}
+  .kb-off{display:none!important}
+  .kb-noans details,.kb-noans .kb-ansblock{display:none!important}
+  .kb-brk{break-before:page;page-break-before:always}
+  pre,code{white-space:pre-wrap!important;word-break:break-all!important;overflow:visible!important}
+  pre,table,figure,svg,.kb-keep,details,blockquote{break-inside:avoid;page-break-inside:avoid}
+  h1,h2,h3,h4,h5,summary{break-after:avoid;page-break-after:avoid}
+  p,li{orphans:3;widows:3}
+  a{text-decoration:none!important}
+  .rv,.reveal,.rv-wait,.rv-wait *{opacity:1!important;transform:none!important}
+  #kbCover{display:flex!important;flex-direction:column;justify-content:flex-end;min-height:250mm;break-after:page;page-break-after:always;font-family:var(--kb-font);color:#111}
+  #kbCover .k1{font:600 11pt var(--kb-font);color:#666;letter-spacing:.08em;margin:0 0 8mm}
+  #kbCover h1{font:800 34pt/1.15 var(--kb-font)!important;letter-spacing:-.03em;margin:0 0 6mm;color:#111!important}
+  #kbCover .k2{font:500 12pt var(--kb-font);color:#444;margin:0 0 14mm}
+  #kbCover ol{margin:0;padding:6mm 0 0;border-top:2px solid #111;columns:2;column-gap:10mm;font-size:10pt;line-height:1.8;list-style:none}
+  #kbCover .k3{margin:12mm 0 0;font-size:9pt;color:#888}
+}
+
+:root{
+  --paper:#ffffff; --ink:#191f28; --sub:#6b7684; --line:#e8ebef; --line2:#c9d0d8;
+  --surface:#f7f8fa; --code-bg:#f6f8fa; --out-bg:#1d2430; --out-ink:#e6e9ee;
+  --accent:#0f6e6a; --accent-soft:#e8f4f3; --on-accent:#ffffff; --hi:#ffb547;
+  --warn:#c2410c; --warn-soft:#fff4ec; --exam:#1d4ed8; --exam-soft:#eef3ff;
+  --kw:#8b3fb3; --str:#1f7a4c; --num:#c2560f; --com:#8a94a3; --fn:#1f63b5; --pp:#b4235a; --ty:#0f6e6a;
+  --shadow:0 1px 2px rgba(17,24,39,.04),0 6px 18px rgba(17,24,39,.05);
+  --font:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono","D2Coding",Consolas,"Menlo",monospace;
+}
+:root[data-theme="dark"]{
+  --paper:#16181c; --ink:#e8eaed; --sub:#9aa3ae; --line:#2a2e35; --line2:#4a5059;
+  --surface:#1d2026; --code-bg:#1d2026; --out-bg:#0e1013; --out-ink:#d9dde3;
+  --accent:#5ec4bd; --accent-soft:#1c2c2b; --on-accent:#0e1013; --hi:#e8a63c;
+  --warn:#f19a6b; --warn-soft:#2e231d; --exam:#8fb0ff; --exam-soft:#1c2333;
+  --kw:#d0a2ef; --str:#8fd3a5; --num:#f0a874; --com:#7c8592; --fn:#8cbcf0; --pp:#f290b5; --ty:#7fd6cf;
+  --shadow:none; color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181c; --ink:#e8eaed; --sub:#9aa3ae; --line:#2a2e35; --line2:#4a5059;
+    --surface:#1d2026; --code-bg:#1d2026; --out-bg:#0e1013; --out-ink:#d9dde3;
+    --accent:#5ec4bd; --accent-soft:#1c2c2b; --on-accent:#0e1013; --hi:#e8a63c;
+    --warn:#f19a6b; --warn-soft:#2e231d; --exam:#8fb0ff; --exam-soft:#1c2333;
+    --kw:#d0a2ef; --str:#8fd3a5; --num:#f0a874; --com:#7c8592; --fn:#8cbcf0; --pp:#f290b5; --ty:#7fd6cf;
+    --shadow:none; color-scheme:dark;
+  }
+}
+:root{--accent:#1f2937;--accent-soft:#f1f3f5;--hi:#f5b301;--on-accent:#ffffff}:root[data-theme=dark]{--accent:#f5b301;--accent-soft:#2a2614;--on-accent:#16181c;--hi:#f5b301}@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--accent:#f5b301;--accent-soft:#2a2614;--on-accent:#16181c;--hi:#f5b301}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16.5px;line-height:1.8;
+  word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font-family:inherit}
+
+.wrap{display:flex}
+nav.toc{width:268px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 14px 48px 24px;border-right:1px solid var(--line);font-size:14px;scrollbar-width:thin}
+nav.toc .brand{display:block;font-weight:800;font-size:15px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;margin:0 0 6px 8px}
+nav.toc b{display:block;font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:.1em;margin:22px 0 8px 8px}
+nav.toc a.l{display:block;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:8px;line-height:1.45;position:relative;transition:background-color .15s,color .15s}
+nav.toc a.l:hover{background:var(--surface)}
+nav.toc a.l.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+nav.toc a.l.on::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--accent)}
+main{flex:1;min-width:0;padding:44px clamp(24px,4vw,64px) 140px}
+
+/* 표지 */
+header.cover{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:8px 0 40px;margin-bottom:28px}
+header.cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
+header.cover::before{content:"";position:absolute;left:0;bottom:-1px;width:120px;height:3px;border-radius:3px;z-index:1;
+  background:linear-gradient(90deg,var(--accent) 0 70%,var(--hi) 70% 100%);animation:bar 1.1s cubic-bezier(.23,1,.32,1) both}
+@keyframes bar{from{width:0}}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 30%,transparent)}
+header.cover h1{font-weight:800;font-size:clamp(32px,3.6vw,50px);line-height:1.18;letter-spacing:-.04em;margin:14px 0 14px}
+header.cover .desc{margin:0;color:var(--sub);font-size:17px;max-width:40em}
+.stats{display:flex;gap:0;margin:26px 0 0;padding:0;list-style:none}
+.stats li{padding:0 26px;border-left:1px solid var(--line)}
+.stats li:first-child{padding-left:0;border-left:0}
+.stats b{display:block;font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
+.stats span{font-size:13px;color:var(--sub)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 0}
+.toolbar button{font-size:13.5px;font-weight:600;padding:8px 15px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;cursor:pointer;transition:border-color .15s,color .15s,background-color .15s}
+.toolbar button:hover{border-color:var(--accent);color:var(--accent)}
+.toolbar .kb-pdfbtn{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.toolbar .kb-pdfbtn:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.hero-fig{min-width:0}
+.hero-fig svg{display:block;width:100%;height:auto}
+
+/* 장 */
+section{scroll-margin-top:20px}
+section > .kb-chpdf-row:first-child{margin-top:84px}
+h2{font-weight:800;font-size:clamp(26px,2.4vw,32px);letter-spacing:-.03em;line-height:1.3;margin:0 0 10px;padding-top:26px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px}
+h2 .no{flex:none;display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 0 var(--hi)}
+.lead{color:var(--sub);font-size:16.5px;margin:0 0 26px}
+h3{font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.4;margin:48px 0 10px}
+h4{font-size:17px;font-weight:700;margin:28px 0 6px}
+p{margin:10px 0}
+ul,ol{padding-left:1.4em}
+li{margin:4px 0}
+ul.chk{list-style:none;padding-left:0}
+li.chk{position:relative;padding-left:30px;margin:8px 0}
+li.chk::before{content:"";position:absolute;left:2px;top:.42em;width:15px;height:15px;border:1.5px solid var(--line2);border-radius:4px}
+b,strong{font-weight:700}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:5px}
+kbd{font-family:var(--mono);font-size:.82em;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--paper)}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+
+/* 코드 */
+pre{margin:14px 0;border-radius:12px;overflow-x:auto;font-family:var(--mono);font-size:14px;line-height:1.65;tab-size:4}
+pre code{background:none;padding:0;font-size:inherit;border-radius:0}
+pre.code{background:var(--code-bg);padding:16px 18px;border:1px solid var(--line);position:relative}
+pre.code[data-file]::before{content:attr(data-file);display:block;font-family:var(--font);font-size:12px;font-weight:700;color:var(--sub);margin:-4px 0 8px;letter-spacing:.02em}
+pre.out{background:var(--out-bg);color:var(--out-ink);padding:12px 18px;font-size:13.5px}
+pre.out::before{content:"실행 결과";display:block;font-family:var(--font);font-weight:600;letter-spacing:.04em;font-size:11px;color:#8f98a6;margin-bottom:2px}
+pre.code:has(+ pre.out){border-radius:12px 12px 0 0;margin-bottom:0}
+pre.code + pre.out{margin-top:0;border-radius:0 0 12px 12px}
+pre.term{background:var(--out-bg);color:var(--out-ink);padding:14px 18px;border:0}
+pre.term::before{content:"터미널";display:block;font-family:var(--font);font-weight:600;letter-spacing:.04em;font-size:11px;color:#8f98a6;margin-bottom:4px}
+pre.term .pr{color:#7ee0a2;user-select:none}
+pre.term .pr.root{color:#ff9b8a}
+pre.term .cm{color:#fff;font-weight:600}
+pre.term .tc{color:#7c8592;font-style:italic}
+.t-k{color:var(--kw);font-weight:600}.t-s{color:var(--str)}.t-n{color:var(--num)}.t-c{color:var(--com);font-style:italic}.t-f{color:var(--fn)}.t-p{color:var(--pp)}.t-t{color:var(--ty);font-weight:600}
+.copy{position:absolute;top:8px;right:8px;font-size:11px;font-weight:600;padding:3px 9px;border:1px solid var(--line);background:var(--paper);color:var(--sub);border-radius:6px;cursor:pointer;opacity:0;transition:opacity .15s}
+pre:hover .copy,.copy:focus{opacity:1}
+pre.term .copy{background:#2a313d;border-color:#3a4250;color:#c3c9d2}
+
+/* 박스 */
+.box{border-left:3px solid var(--accent);background:var(--accent-soft);padding:14px 18px;margin:18px 0;border-radius:0 12px 12px 0;font-size:15.5px}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.exam{border-color:var(--exam);background:var(--exam-soft)}
+.box .t{font-weight:800;font-size:13px;display:block;margin-bottom:2px;color:var(--accent);letter-spacing:.02em}
+.box.warn .t{color:var(--warn)}
+.box.exam .t{color:var(--exam)}
+.box.exam .t::before{content:"시험 포인트 · ";}
+.box > :last-child{margin-bottom:0}
+.box p{margin:4px 0}
+.box pre{margin:10px 0}
+
+/* 표 */
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:separate;border-spacing:0;width:auto;min-width:min(100%,720px);max-width:100%;font-size:14.5px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:9px 14px;text-align:left;vertical-align:top}
+th + th,td + td{border-left:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{background:var(--surface);font-weight:700;font-size:13.5px;color:var(--sub)}
+td code{white-space:nowrap}
+
+/* 문제 */
+.q{border:1px solid var(--line);border-radius:14px;padding:18px 22px 10px;background:var(--paper);box-shadow:var(--shadow);margin:30px 0 12px}
+.q .qt{font-weight:700;font-size:15.5px;margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.q .qn{background:var(--accent);color:var(--on-accent);font-size:12px;padding:2px 10px;border-radius:999px;font-weight:700}
+.q .lv{margin-left:auto;font-size:12px;color:var(--sub);font-weight:600}
+details.ans{margin:0 0 32px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 20px}
+details.ans summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--accent);font-size:14.5px;list-style:none}
+details.ans summary::-webkit-details-marker{display:none}
+details.ans summary::before{content:"";display:inline-block;width:7px;height:7px;margin:0 10px 2px 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details.ans[open] summary::before{transform:rotate(45deg)}
+details.ans[open]{padding-bottom:14px}
+.ans h5,.ans .h{font-size:13px;margin:16px 0 4px;color:var(--sub);letter-spacing:.03em;font-weight:800}
+.think{border-top:1px solid var(--line);margin-top:14px;padding-top:8px;font-size:15px}
+.think::before{content:"한 번 더 생각해보기";display:block;font-size:12px;font-weight:800;color:var(--warn);margin-bottom:2px}
+
+/* 그림 */
+figure.fig{margin:22px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+figure.fig svg{display:block;width:100%;height:auto;max-height:360px;max-width:900px;margin:0 auto}
+figure.fig figcaption{font-size:13.5px;color:var(--sub);margin-top:10px}
+.svgt{font-family:var(--font);fill:var(--ink)}
+.svgm{font-family:var(--mono);fill:var(--ink)}
+.svgs{font-family:var(--font);fill:var(--sub)}
+
+footer{margin-top:90px;padding-top:18px;border-top:1px solid var(--line);color:var(--sub);font-size:13px}
+.kb-prog{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--accent);z-index:50}
+
+@media (max-width:1100px){ header.cover{grid-template-columns:minmax(0,1fr)} .hero-fig{max-width:640px} }
+@media (max-width:900px){
+  nav.toc{display:none}
+  main{padding:28px 18px 90px}
+  h2{font-size:23px}
+  h2 .no{min-width:38px;height:38px;font-size:17px;border-radius:10px}
+  pre{font-size:13px}
+  .stats li{padding:0 16px}
+}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} figure.fig svg *,.hero-fig svg *{opacity:1!important;stroke-dashoffset:0!important;clip-path:none!important} }
+@media print{
+  nav.toc,header.cover,.kb-prog,footer{display:none!important}
+  .wrap{display:block}
+  main{padding:0!important}
+  section > .kb-chpdf-row:first-child{margin:0}
+  h2{border-top:0;padding-top:0}
+  .q{box-shadow:none}
+  pre.term,pre.out{background:#1d2430!important}
+  figure.fig svg *{opacity:1!important;stroke-dashoffset:0!important}
+  figure.fig{break-inside:avoid}
+}
+
+:root{--kb-bg:var(--paper);--kb-ink:var(--ink);--kb-sub:var(--sub);--kb-line:var(--line);--kb-line2:var(--line2);--kb-accent:var(--accent);--kb-soft:var(--accent-soft);--kb-on-accent:var(--on-accent);--kb-font:var(--font)}
+</style>
+</head>
+<body data-book="linux">
+<div class="wrap">
+<nav class="toc" id="toc" aria-label="목차">
+<a class="brand" href="#top">리눅스 교본</a>
+<b>시작</b>
+<a class="l" href="#intro">이 교본 보는 법</a>
+<a class="l" href="#ch0">0. 리눅스는 무엇인가</a>
+<a class="l" href="#ch1">1. 실습 환경 만들기</a>
+<b>기본 명령</b>
+<a class="l" href="#ch2">2. 셸과 첫 명령어</a>
+<a class="l" href="#ch3">3. 디렉터리 구조와 경로</a>
+<a class="l" href="#ch4">4. 파일과 디렉터리 다루기</a>
+<a class="l" href="#ch5">5. 파일 내용 보기와 vi</a>
+<b>사용자와 권한</b>
+<a class="l" href="#ch6">6. 사용자와 그룹</a>
+<a class="l" href="#ch7">7. 권한</a>
+<b>명령 조합</b>
+<a class="l" href="#ch8">8. 리다이렉션과 파이프</a>
+<a class="l" href="#ch9">9. 찾기와 텍스트 처리</a>
+<b>시스템 관리</b>
+<a class="l" href="#ch10">10. 프로세스와 작업 관리</a>
+<a class="l" href="#ch11">11. 패키지 관리</a>
+<a class="l" href="#ch12">12. 압축과 아카이브</a>
+<a class="l" href="#ch13">13. 디스크와 파일 시스템</a>
+<b>서버 운영</b>
+<a class="l" href="#ch14">14. 네트워크 기초 명령</a>
+<a class="l" href="#ch15">15. 서비스, 로그, 예약 작업</a>
+<a class="l" href="#ch16">16. 셸 스크립트</a>
+<b>마무리</b>
+<a class="l" href="#ch17">17. 종합 실습과 시험 대비</a>
+<a class="l" href="#appx">부록 · 명령어 한눈에 보기</a>
+</nav>
+<main id="top">
+<header class="cover">
+  <div>
+    <div class="kicker">리눅스 교본</div>
+    <h1>리눅스, 명령어부터<br>서버 관리까지</h1>
+    <p class="desc">터미널을 처음 여는 사람 기준으로 정리했다. 실무에서 쓰는 순서대로 배우고, 리눅스마스터 2급에 나오는 내용은 '시험 포인트'로 따로 표시했다.</p>
+    <ul class="stats"><li><b>18</b><span>개 장과 부록</span></li><li><b>41</b><span>개 연습 문제</span></li><li><b>2급</b><span>리눅스마스터 포인트 표시</span></li></ul>
+    <div class="toolbar">
+      <button type="button" id="openAll">해설 전부 펼치기</button>
+      <button type="button" id="closeAll">해설 전부 접기</button>
+      <button type="button" id="themeBtn">다크/라이트 전환</button>
+    </div>
+  </div>
+  <div class="hero-fig" aria-hidden="true"><svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg" role="img">
+<style>
+.hl-term{fill:#14171c}
+.hl-bar{fill:#232831}
+.hl-dot{fill:#3a414d}
+.hl-txt{font-family:var(--mono);font-size:14px;fill:#d9dde3}
+.hl-pr{fill:#7ee0a2}
+.hl-cmd{fill:#ffffff;font-weight:600}
+.hl-type{clip-path:inset(0 100% 0 0);animation:hlt 9s steps(34) infinite}
+@keyframes hlt{0%,4%{clip-path:inset(0 100% 0 0)}30%,100%{clip-path:inset(0 0 0 0)}}
+.hl-res{opacity:0;animation:hlr 9s infinite}
+@keyframes hlr{0%,78%{opacity:0}82%,97%{opacity:1}100%{opacity:0}}
+.hl-cur{fill:#7ee0a2;animation:hlc 1s steps(1) infinite}
+@keyframes hlc{50%{opacity:0}}
+.hl-box{fill:var(--paper);stroke:var(--line2);stroke-width:1.2}
+.hl-on{fill:var(--accent-soft);stroke:var(--hi);stroke-width:2;opacity:0}
+.hl-b1{animation:hlb 9s infinite 2.9s}.hl-b2{animation:hlb 9s infinite 4.4s}.hl-b3{animation:hlb 9s infinite 5.9s}
+@keyframes hlb{0%{opacity:0}3%,14%{opacity:1}18%,100%{opacity:0}}
+.hl-name{font-family:var(--mono);font-size:15px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.hl-sub{font-family:var(--font);font-size:12px;fill:var(--sub);text-anchor:middle}
+.hl-pipe{fill:none;stroke:var(--line2);stroke-width:2;stroke-dasharray:4 5}
+.hl-pk{fill:var(--hi);opacity:0}
+.hl-p1{animation:hlp1 9s infinite}.hl-p2{animation:hlp2 9s infinite}
+@keyframes hlp1{0%,40%{opacity:0;transform:translateX(0)}42%{opacity:1}54%{opacity:1;transform:translateX(66px)}56%,100%{opacity:0;transform:translateX(66px)}}
+@keyframes hlp2{0%,57%{opacity:0;transform:translateX(0)}59%{opacity:1}71%{opacity:1;transform:translateX(66px)}73%,100%{opacity:0;transform:translateX(66px)}}
+.hl-lbl{font-family:var(--font);font-size:12px;font-weight:700;fill:var(--sub);letter-spacing:.06em}
+</style>
+<rect class="hl-term" x="0" y="0" width="600" height="170" rx="14"/>
+<path class="hl-bar" d="M0 14 a14 14 0 0 1 14 -14 h572 a14 14 0 0 1 14 14 v16 h-600z"/>
+<circle class="hl-dot" cx="20" cy="15" r="5"/><circle class="hl-dot" cx="38" cy="15" r="5"/><circle class="hl-dot" cx="56" cy="15" r="5"/>
+<text class="hl-txt" x="22" y="64"><tspan class="hl-pr">user@ubuntu:~$ </tspan></text>
+<text class="hl-txt hl-cmd hl-type" x="150" y="64">grep 404 access.log | wc -l</text>
+<text class="hl-txt hl-res" x="22" y="92">37</text>
+<text class="hl-txt hl-res" x="22" y="120"><tspan class="hl-pr">user@ubuntu:~$ </tspan></text>
+<rect class="hl-cur hl-res" x="150" y="107" width="9" height="17"/>
+<text class="hl-txt" x="22" y="150" style="fill:#7c8592;font-size:12.5px"># 404 에러가 몇 번 났는지 센다</text>
+
+<text class="hl-lbl" x="4" y="214">파이프 |</text>
+<path class="hl-pipe" d="M180 290 H246 M384 290 H450"/>
+<rect class="hl-box" x="30" y="242" width="150" height="96" rx="12"/><rect class="hl-on hl-b1" x="30" y="242" width="150" height="96" rx="12"/>
+<rect class="hl-box" x="246" y="242" width="138" height="96" rx="12"/><rect class="hl-on hl-b2" x="246" y="242" width="138" height="96" rx="12"/>
+<rect class="hl-box" x="450" y="242" width="120" height="96" rx="12"/><rect class="hl-on hl-b3" x="450" y="242" width="120" height="96" rx="12"/>
+<text class="hl-name" x="105" y="286">access.log</text><text class="hl-sub" x="105" y="310">로그 10,000줄</text>
+<text class="hl-name" x="315" y="286">grep 404</text><text class="hl-sub" x="315" y="310">404가 든 줄만</text>
+<text class="hl-name" x="510" y="286">wc -l</text><text class="hl-sub" x="510" y="310">줄 수 세기</text>
+<g class="hl-pk hl-p1"><rect x="180" y="284" width="16" height="12" rx="3"/><rect x="198" y="284" width="10" height="12" rx="3" opacity=".6"/></g>
+<g class="hl-pk hl-p2"><rect x="384" y="284" width="12" height="12" rx="3"/></g>
+<text class="hl-sub" x="300" y="370">앞 명령의 출력이 다음 명령의 입력으로 흘러간다</text>
+</svg>
+</div>
+</header>
+<section id="intro">
+<h2>이 교본 보는 법</h2>
+<p class="lead">순서대로 따라 하면 터미널을 처음 여는 날부터 서버 하나를 관리하는 데까지 간다.</p>
+<p>리눅스는 외워서 배우는 게 아니라 <strong>쳐 보면서</strong> 익히는 과목이다. 이 교본의 모든 명령은 실제 터미널에서 그대로 따라 칠 수 있게 썼다. 명령을 읽기만 하면 다음 날 잊고, 한 번 쳐 보면 일주일 가고, 일부러 틀려 보고 에러를 읽어 보면 오래 간다.</p>
+<p>교본은 이렇게 생겼다.</p>
+<ul>
+<li><strong>검은 판(터미널)</strong>: <code>user@ubuntu:~$</code> 뒤가 내가 치는 명령, 그 아래가 화면에 나오는 결과다. 복사 버튼을 누르면 명령 부분만 복사된다.</li>
+<li><strong><code>$</code> 와 <code>#</code></strong>: 프롬프트가 <code>$</code>로 끝나면 일반 사용자, <code>#</code>로 끝나면 관리자(root)로 친 명령이다.</li>
+<li><strong>시험 포인트</strong>: 파란 상자는 리눅스마스터 2급 필기에 나오는 내용이다. 실무만 필요하면 건너뛰어도 된다.</li>
+<li><strong>주의</strong>: 주황 상자는 서버를 망가뜨리거나 데이터를 날릴 수 있는 부분이다.</li>
+<li><strong>문제</strong>: 장마다 끝에 있다. 정답·해설은 접혀 있다.</li>
+</ul>
+<p>명령 결과에 나오는 날짜, 용량, 프로세스 번호 같은 숫자는 컴퓨터마다 다르게 나온다. 모양과 의미만 같으면 맞게 한 것이다.</p>
+<p>기준 환경은 <strong>Ubuntu 24.04</strong>다. 회사 서버에서 많이 쓰는 Rocky Linux(레드햇 계열)와 다른 부분은 따로 적었다.</p>
+</section>
+<section id="ch0">
+<h2><span class="no">0</span>리눅스는 무엇인가</h2>
+<p class="lead">왜 서버는 거의 다 리눅스인지, 배포판은 무엇인지부터.</p>
+<h3>0-1. 운영체제와 커널</h3>
+<p>운영체제(OS)는 하드웨어와 프로그램 사이의 관리자다. 그중 핵심, 즉 CPU·메모리·디스크·네트워크를 직접 다루는 부분을 <strong>커널</strong>이라고 한다. 리눅스는 엄밀히 말하면 이 커널의 이름이다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>층</th>
+<th>예</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>응용 프로그램</td>
+<td>웹 서버(nginx), 데이터베이스(MySQL)</td>
+<td>실제 서비스</td>
+</tr>
+<tr>
+<td>셸</td>
+<td>bash, zsh</td>
+<td>사람의 명령을 커널에 전달</td>
+</tr>
+<tr>
+<td>커널</td>
+<td>리눅스 커널</td>
+<td>하드웨어 관리, 프로세스·메모리·파일 관리</td>
+</tr>
+<tr>
+<td>하드웨어</td>
+<td>CPU, 메모리, 디스크</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>사용자가 명령을 치면 <strong>셸</strong>이 그 명령을 해석해서 커널에 일을 시킨다. 셸은 통역사, 커널은 실제로 일하는 사람이라고 생각하면 된다.</p>
+<h3>0-2. 리눅스의 역사와 특징</h3>
+<p>1991년 핀란드 대학생 <strong>리누스 토르발스</strong>가 처음 만들어 공개했다. 소스 코드를 누구나 보고 고치고 다시 배포할 수 있는 <strong>오픈소스</strong>이고, 라이선스는 <strong>GPL</strong>이다. GPL은 "고쳐서 배포하면 고친 소스도 공개해야 한다"는 조건이 붙은 라이선스다.</p>
+<p>리눅스가 서버 시장을 차지한 이유는 이렇다.</p>
+<ul>
+<li>무료이고, 소스가 공개되어 있어 문제를 직접 고칠 수 있다.</li>
+<li>멀티유저·멀티태스킹: 여러 사람이 동시에 접속해 여러 작업을 돌린다.</li>
+<li>오래 켜 두어도 안정적이고 가볍다. 화면(GUI) 없이 돌릴 수 있다.</li>
+<li>클라우드(AWS, 네이버 클라우드 등) 서버, 안드로이드, 공유기, 슈퍼컴퓨터까지 대부분 리눅스 커널을 쓴다.</li>
+</ul>
+<div class="box exam"><span class="t">리눅스 역사</span><p>리누스 토르발스(1991), GNU 프로젝트(리처드 스톨먼), GPL·LGPL·BSD·아파치 라이선스의 차이, 리눅스는 <strong>유닉스 계열(유닉스 호환)</strong> 운영체제라는 점이 필기에 자주 나온다. BSD·아파치 라이선스는 고친 소스를 공개하지 않아도 된다.</p></div>
+
+<h3>0-3. 배포판</h3>
+<p>커널만으로는 쓸 수 없어서, 커널에 셸·명령어·설치 프로그램·패키지 관리자를 묶어 배포하는데 이걸 <strong>배포판(distribution)</strong> 이라고 한다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>계열</th>
+<th>대표 배포판</th>
+<th>패키지 관리</th>
+<th>주로 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데비안 계열</td>
+<td>Debian, <strong>Ubuntu</strong></td>
+<td><code>apt</code>, <code>dpkg</code> (.deb)</td>
+<td>개인 PC, 클라우드, 개발 서버</td>
+</tr>
+<tr>
+<td>레드햇 계열</td>
+<td>RHEL, <strong>Rocky Linux</strong>, AlmaLinux, Fedora</td>
+<td><code>dnf</code>(예전 <code>yum</code>), <code>rpm</code> (.rpm)</td>
+<td>기업·공공기관 서버</td>
+</tr>
+<tr>
+<td>기타</td>
+<td>Arch, openSUSE</td>
+<td><code>pacman</code>, <code>zypper</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>CentOS는 오랫동안 기업 서버의 표준이었지만 지원이 끝나서, 지금은 Rocky Linux나 AlmaLinux로 옮겨 가는 추세다. 명령어는 90% 이상 같고, 패키지 관리와 일부 설정 파일 위치가 다르다.</p>
+<div class="q"><div class="qt"><span class="qn">문제 0-1</span><span>개념 확인</span><span class="lv">난이도 ★</span></div><p>빈칸에 알맞은 말을 쓰시오.</p>
+<ol>
+<li>하드웨어를 직접 관리하는 운영체제의 핵심 부분: (　　)</li>
+<li>사용자의 명령을 해석해 1번에 전달하는 프로그램: (　　)</li>
+<li>1번에 각종 프로그램과 설치 도구를 묶어 배포한 것: (　　)</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>1 커널, 2 셸, 3 배포판.</p>
+<p>"리눅스를 설치한다"고 할 때 실제로 설치하는 건 배포판(Ubuntu, Rocky 등)이다. 배포판이 달라도 커널은 같은 리눅스 커널이라 기본 명령어는 거의 같다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 0-2</span><span>배포판 계열</span><span class="lv">난이도 ★</span></div><p>다음 중 패키지 관리 방식이 나머지와 <strong>다른</strong> 것은?</p>
+<ol>
+<li>Rocky Linux  2. Fedora  3. Ubuntu  4. RHEL</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>3 Ubuntu. Ubuntu는 데비안 계열(<code>apt</code>, .deb)이고, 나머지는 레드햇 계열(<code>dnf</code>/<code>rpm</code>, .rpm)이다.</p></details>
+</section>
+<section id="ch1">
+<h2><span class="no">1</span>실습 환경 만들기</h2>
+<p class="lead">내 PC를 망가뜨리지 않고 리눅스를 연습하는 방법 세 가지.</p>
+<h3>1-1. 어떤 방법이 좋을까</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>장점</th>
+<th>단점</th>
+<th>추천 대상</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WSL2</strong> (윈도우 안의 리눅스)</td>
+<td>설치 5분, 윈도우와 파일 공유</td>
+<td>systemd·네트워크 실습이 일부 제한</td>
+<td>처음 시작하는 사람</td>
+</tr>
+<tr>
+<td><strong>가상 머신</strong> (VirtualBox, VMware)</td>
+<td>진짜 서버처럼 부팅부터 실습</td>
+<td>PC 사양이 어느 정도 필요</td>
+<td>서버·보안 공부</td>
+</tr>
+<tr>
+<td><strong>클라우드 서버</strong> (AWS 프리 티어 등)</td>
+<td>실제 서비스 환경</td>
+<td>요금·보안 관리 필요</td>
+<td>배포 실습</td>
+</tr>
+</tbody>
+</table></div>
+<p>이 교본은 WSL2 Ubuntu로 시작해서, 사용자·서비스·디스크 장(6, 13, 15장)은 가상 머신에서 해 보는 걸 권한다.</p>
+<h3>1-2. WSL2 설치 (Windows 10/11)</h3>
+<ol>
+<li>시작 메뉴에서 <strong>PowerShell</strong>을 마우스 오른쪽 클릭 → <strong>관리자 권한으로 실행</strong></li>
+<li>아래 명령을 입력하고 재부팅</li>
+</ol>
+<pre class="term">PS C:\&gt; wsl --install -d Ubuntu-24.04</pre>
+<ol start="3">
+<li>재부팅 후 Ubuntu 창이 열리면 사용할 <strong>사용자 이름과 비밀번호</strong>를 정한다. 비밀번호는 입력해도 화면에 아무것도 안 보이는 게 정상이다.</li>
+<li>설치가 끝나면 최신 상태로 한 번 업데이트한다.</li>
+</ol>
+<pre class="term">user@ubuntu:~$ sudo apt update &amp;&amp; sudo apt upgrade -y</pre>
+<div class="box"><span class="t">윈도우 파일과 오가기</span><p>WSL 안에서 윈도우 C 드라이브는 <code>/mnt/c</code>에 있다. 반대로 윈도우 탐색기 주소창에 <code>\\wsl$</code>를 치면 리눅스 쪽 파일이 보인다.</p></div>
+
+<h3>1-3. 가상 머신</h3>
+<p>VirtualBox를 설치하고 Ubuntu Server 또는 Rocky Linux의 ISO 파일로 새 가상 머신을 만든다. 메모리 2GB, 디스크 20GB 정도면 충분하다. 설치 중에 <strong>스냅샷</strong>을 꼭 찍어 두자. 실습하다 망가뜨려도 스냅샷으로 돌아가면 된다. 가상 머신을 쓰는 가장 큰 이유다.</p>
+<h3>1-4. 원격 접속 (SSH)</h3>
+<p>실제 서버는 모니터 없이 다른 컴퓨터에서 <strong>SSH</strong>로 접속해서 쓴다.</p>
+<pre class="term">PS C:\&gt; ssh user@192.168.0.10
+user@192.168.0.10's password:
+user@server:~$</pre>
+<p>윈도우 10/11에는 ssh 명령이 기본으로 들어 있다. 접속하면 프롬프트의 컴퓨터 이름이 바뀌는 걸 확인하자. 지금 어느 컴퓨터에 명령을 치고 있는지 항상 프롬프트로 확인하는 습관이 중요하다.</p>
+<div class="q"><div class="qt"><span class="qn">문제 1-1</span><span>환경 고르기</span><span class="lv">난이도 ★</span></div><p>다음 상황에 가장 알맞은 실습 환경을 고르시오. (WSL2 / 가상 머신 / 클라우드 서버)</p>
+<ol>
+<li>디스크를 새로 붙이고 파티션을 나누는 연습을 하고 싶다.</li>
+<li>노트북으로 명령어만 빠르게 연습하고 싶다.</li>
+<li>만든 웹 사이트를 친구들이 인터넷으로 접속하게 하고 싶다.</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>1 가상 머신, 2 WSL2, 3 클라우드 서버.</p>
+<p>디스크·파티션·부팅처럼 시스템을 건드리는 실습은 망가져도 되는 가상 머신이 맞다. 가상 디스크를 추가하는 것도 클릭 몇 번이면 된다.</p></details>
+</section>
+<section id="ch2">
+<h2><span class="no">2</span>셸과 첫 명령어</h2>
+<p class="lead">프롬프트 읽는 법, 명령의 구조, 그리고 모르는 명령을 스스로 찾는 법.</p>
+<h3>2-1. 프롬프트 읽기</h3>
+<pre class="term">user@ubuntu:~$</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user</code></td>
+<td>지금 로그인한 사용자</td>
+</tr>
+<tr>
+<td><code>ubuntu</code></td>
+<td>컴퓨터(호스트) 이름</td>
+</tr>
+<tr>
+<td><code>~</code></td>
+<td>지금 있는 디렉터리 (<code>~</code>는 내 홈 디렉터리)</td>
+</tr>
+<tr>
+<td><code>$</code></td>
+<td>일반 사용자 (<code>#</code>이면 root)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2-2. 명령의 구조</h3>
+<pre class="code">명령어  [옵션]  [대상]
+ls      -l      /etc</pre>
+<pre class="term">user@ubuntu:~$ whoami
+user
+user@ubuntu:~$ date
+Thu Dec  3 15:20:41 KST 2026
+user@ubuntu:~$ echo 안녕하세요
+안녕하세요
+user@ubuntu:~$ ls -l -a        # 옵션 여러 개
+user@ubuntu:~$ ls -la          # 붙여 써도 같다
+user@ubuntu:~$ ls --all        # 긴 옵션은 -- 두 개</pre>
+<p>리눅스는 <strong>대소문자를 구분</strong>한다. <code>ls</code>는 되지만 <code>LS</code>는 "command not found"다. 파일 이름도 <code>Report.txt</code>와 <code>report.txt</code>는 다른 파일이다.</p>
+<h3>2-3. 모르는 명령 찾기</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>예</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--help</code></td>
+<td><code>ls --help</code></td>
+<td>옵션 요약. 가장 빠르다</td>
+</tr>
+<tr>
+<td><code>man</code></td>
+<td><code>man ls</code></td>
+<td>매뉴얼 전체. <code>q</code>로 나간다</td>
+</tr>
+<tr>
+<td><code>whatis</code></td>
+<td><code>whatis ls</code></td>
+<td>한 줄 설명</td>
+</tr>
+<tr>
+<td><code>which</code></td>
+<td><code>which python3</code></td>
+<td>명령 파일이 어디 있는지</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>man</code> 화면에서 <code>/단어</code>로 검색, <code>n</code>으로 다음 결과, <code>q</code>로 종료한다. 이 조작은 5장의 <code>less</code>, <code>vi</code>와도 같다.</p>
+<h3>2-4. 시간을 아끼는 키</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>키</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><kbd>Tab</kbd></td>
+<td>명령·파일 이름 자동 완성. 두 번 누르면 후보 목록</td>
+</tr>
+<tr>
+<td><kbd>↑</kbd> <kbd>↓</kbd></td>
+<td>이전에 친 명령 불러오기</td>
+</tr>
+<tr>
+<td><kbd>Ctrl</kbd>+<kbd>C</kbd></td>
+<td>실행 중인 명령 강제 중단</td>
+</tr>
+<tr>
+<td><kbd>Ctrl</kbd>+<kbd>L</kbd></td>
+<td>화면 지우기 (<code>clear</code>와 같다)</td>
+</tr>
+<tr>
+<td><kbd>Ctrl</kbd>+<kbd>R</kbd></td>
+<td>지난 명령 검색</td>
+</tr>
+<tr>
+<td><kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>E</kbd></td>
+<td>줄 맨 앞 / 맨 뒤로</td>
+</tr>
+<tr>
+<td><kbd>Ctrl</kbd>+<kbd>D</kbd></td>
+<td>로그아웃 (입력 끝)</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ history | tail -3
+  101  ls -la
+  102  date
+  103  history | tail -3
+user@ubuntu:~$ !102          # 102번 명령 다시 실행
+date
+Thu Dec  3 15:21:07 KST 2026
+user@ubuntu:~$ !!            # 바로 앞 명령 다시 실행</pre>
+<p>Tab 자동 완성은 오타를 줄여 주는 가장 강력한 도구다. 파일 이름을 끝까지 치지 말고 앞 두세 글자 + Tab 습관을 들이자.</p>
+<div class="box exam"><span class="t">셸</span><p>리눅스 기본 셸은 <strong>bash</strong>(Bourne Again Shell). 그 밖에 sh, csh, ksh, zsh, dash가 있다. 지금 셸은 <code>echo $SHELL</code>, 쓸 수 있는 셸 목록은 <code>/etc/shells</code>, 로그인 셸 변경은 <code>chsh -s /bin/zsh</code>. <code>history</code>, <code>!번호</code>, <code>!!</code>, <code>alias</code>도 자주 나온다.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 2-1</span><span>프롬프트</span><span class="lv">난이도 ★</span></div><p>프롬프트가 <code>root@web01:/var/log#</code>이다. 다음을 답하시오.</p>
+<ol>
+<li>로그인한 사용자</li>
+<li>컴퓨터 이름</li>
+<li>현재 디렉터리</li>
+<li>관리자 권한인지</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>1 root, 2 web01, 3 /var/log, 4 관리자(끝이 <code>#</code>).</p>
+<p>root 프롬프트(<code>#</code>)에서는 명령 하나로 시스템 전체를 지울 수도 있다. 프롬프트가 <code>#</code>일 때는 Enter 누르기 전에 한 번 더 보는 습관이 필요하다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 2-2</span><span>도움말</span><span class="lv">난이도 ★</span></div><p><code>cp</code> 명령에 "복사하면서 진행 상황을 보여 주는 옵션"이 있는지 알고 싶다. 인터넷 검색 없이 확인하는 명령 두 가지를 쓰시오.</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p><code>cp --help</code> 또는 <code>man cp</code>. (<code>-v</code>, <code>--verbose</code> 옵션이 "무엇을 하는지 설명하면서" 실행한다.)</p>
+<p><code>cp --help | grep verbose</code>처럼 8장의 파이프와 grep을 함께 쓰면 긴 도움말에서 원하는 줄만 찾을 수 있다.</p></details>
+</section>
+<section id="ch3">
+<h2><span class="no">3</span>디렉터리 구조와 경로</h2>
+<p class="lead">리눅스의 모든 것은 / 하나에서 시작하는 나무 구조 안에 있다.</p>
+<h3>3-1. 디렉터리 구조 (FHS)</h3>
+<p>윈도우는 C:, D: 드라이브로 나뉘지만 리눅스는 <strong>루트 <code>/</code></strong> 하나에서 모든 디렉터리가 가지처럼 뻗어 나간다. 디스크를 새로 붙여도 이 나무의 어딘가(예: <code>/data</code>)에 붙인다(13장).</p>
+<figure class="fig"><svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="루트 디렉터리 아래 주요 디렉터리">
+<style>
+.ft-l{stroke:var(--line2);stroke-width:1.5;fill:none;stroke-dasharray:300;stroke-dashoffset:300;animation:ftd 1.4s ease forwards}
+@keyframes ftd{to{stroke-dashoffset:0}}
+.ft-b{fill:var(--paper);stroke:var(--line2);stroke-width:1.2}
+.ft-r{fill:var(--accent);}
+.ft-n{font-family:var(--mono);font-size:14px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.ft-s{font-family:var(--font);font-size:11.5px;fill:var(--sub);text-anchor:middle}
+.ft-g{opacity:0;animation:ftg .5s ease forwards}
+@keyframes ftg{to{opacity:1}}
+</style>
+<rect class="ft-r" x="350" y="10" width="60" height="38" rx="9"/>
+<text x="380" y="35" text-anchor="middle" font-family="var(--mono)" font-size="16" font-weight="700" fill="var(--on-accent)">/</text>
+<path class="ft-l" d="M380 48 V80 M55 80 H705 M55 80 V104 M150 80 V104 M245 80 V104 M340 80 V104 M435 80 V104 M530 80 V104 M620 80 V104 M705 80 V104"/>
+<g class="ft-g" style="animation-delay:.6s"><rect class="ft-b" x="15" y="104" width="80" height="40" rx="8"/><text class="ft-n" x="55" y="129">/home</text><text class="ft-s" x="55" y="164">사용자 집</text><text class="ft-s" x="55" y="180">/home/user</text></g>
+<g class="ft-g" style="animation-delay:.7s"><rect class="ft-b" x="110" y="104" width="80" height="40" rx="8"/><text class="ft-n" x="150" y="129">/root</text><text class="ft-s" x="150" y="164">root의 집</text></g>
+<g class="ft-g" style="animation-delay:.8s"><rect class="ft-b" x="205" y="104" width="80" height="40" rx="8"/><text class="ft-n" x="245" y="129">/etc</text><text class="ft-s" x="245" y="164">설정 파일</text><text class="ft-s" x="245" y="180">passwd, fstab</text></g>
+<g class="ft-g" style="animation-delay:.9s"><rect class="ft-b" x="300" y="104" width="80" height="40" rx="8"/><text class="ft-n" x="340" y="129">/var</text><text class="ft-s" x="340" y="164">바뀌는 데이터</text><text class="ft-s" x="340" y="180">/var/log 로그</text></g>
+<g class="ft-g" style="animation-delay:1s"><rect class="ft-b" x="395" y="104" width="80" height="40" rx="8"/><text class="ft-n" x="435" y="129">/usr</text><text class="ft-s" x="435" y="164">프로그램</text><text class="ft-s" x="435" y="180">/usr/bin</text></g>
+<g class="ft-g" style="animation-delay:1.1s"><rect class="ft-b" x="490" y="104" width="80" height="40" rx="8"/><text class="ft-n" x="530" y="129">/tmp</text><text class="ft-s" x="530" y="164">임시 파일</text></g>
+<g class="ft-g" style="animation-delay:1.2s"><rect class="ft-b" x="580" y="104" width="80" height="40" rx="8"/><text class="ft-n" x="620" y="129">/dev</text><text class="ft-s" x="620" y="164">장치 파일</text><text class="ft-s" x="620" y="180">/dev/sda</text></g>
+<g class="ft-g" style="animation-delay:1.3s"><rect class="ft-b" x="670" y="104" width="80" height="40" rx="8"/><text class="ft-n" x="710" y="129">/proc</text><text class="ft-s" x="710" y="164">커널·프로세스</text><text class="ft-s" x="710" y="180">정보 (가상)</text></g>
+<text class="ft-s" x="380" y="232" style="font-size:12.5px">그 밖에 /boot(부팅 파일), /bin·/sbin(기본 명령), /lib(라이브러리), /mnt·/media(마운트 지점), /opt(추가 프로그램)</text>
+</svg><figcaption><code>/</code>에서 시작하는 리눅스 디렉터리 나무. 자주 들어가는 곳만 표시했다.</figcaption></figure>
+
+<div class="tw"><table>
+<thead>
+<tr>
+<th>디렉터리</th>
+<th>들어 있는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/bin</code>, <code>/usr/bin</code></td>
+<td>누구나 쓰는 명령 (<code>ls</code>, <code>cp</code>)</td>
+</tr>
+<tr>
+<td><code>/sbin</code>, <code>/usr/sbin</code></td>
+<td>관리자용 명령 (<code>useradd</code>, <code>fdisk</code>)</td>
+</tr>
+<tr>
+<td><code>/etc</code></td>
+<td>시스템 설정 파일</td>
+</tr>
+<tr>
+<td><code>/home</code></td>
+<td>일반 사용자들의 홈 디렉터리</td>
+</tr>
+<tr>
+<td><code>/root</code></td>
+<td>root의 홈 디렉터리 (<code>/home/root</code>가 아니다)</td>
+</tr>
+<tr>
+<td><code>/var</code></td>
+<td>로그(<code>/var/log</code>), 메일, 웹 문서 등 크기가 계속 바뀌는 데이터</td>
+</tr>
+<tr>
+<td><code>/tmp</code></td>
+<td>임시 파일. 재부팅하면 지워질 수 있다</td>
+</tr>
+<tr>
+<td><code>/dev</code></td>
+<td>장치를 파일처럼 다루는 곳 (디스크 <code>/dev/sda</code>)</td>
+</tr>
+<tr>
+<td><code>/proc</code></td>
+<td>커널과 프로세스 정보를 보여 주는 가상 디렉터리</td>
+</tr>
+<tr>
+<td><code>/boot</code></td>
+<td>커널과 부트로더</td>
+</tr>
+<tr>
+<td><code>/mnt</code>, <code>/media</code></td>
+<td>다른 디스크·USB를 붙이는 자리</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box exam"><span class="t">디렉터리 구조</span><p>"설정 파일은 <code>/etc</code>, 로그는 <code>/var/log</code>, 장치는 <code>/dev</code>, 커널 정보는 <code>/proc</code>" 연결 문제가 매번 나온다. <code>/proc/cpuinfo</code>(CPU 정보), <code>/proc/meminfo</code>(메모리 정보)도 기억해 두자.</p></div>
+
+<h3>3-2. 절대 경로와 상대 경로</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>종류</th>
+<th>시작</th>
+<th>예</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>절대 경로</td>
+<td><code>/</code></td>
+<td><code>/home/user/docs</code></td>
+<td>루트부터의 전체 주소. 어디서 쳐도 같다</td>
+</tr>
+<tr>
+<td>상대 경로</td>
+<td>그 외</td>
+<td><code>docs</code>, <code>../etc</code></td>
+<td><strong>지금 위치</strong> 기준</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>기호</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.</code></td>
+<td>현재 디렉터리</td>
+</tr>
+<tr>
+<td><code>..</code></td>
+<td>한 단계 위(부모) 디렉터리</td>
+</tr>
+<tr>
+<td><code>~</code></td>
+<td>내 홈 디렉터리</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>(cd에서) 바로 전에 있던 디렉터리</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3-3. pwd, cd, ls</h3>
+<pre class="term">user@ubuntu:~$ pwd
+/home/user
+user@ubuntu:~$ cd /etc
+user@ubuntu:/etc$ cd ..
+user@ubuntu:/$ cd home/user
+user@ubuntu:~$ cd -
+/
+user@ubuntu:/$ cd
+user@ubuntu:~$</pre>
+<p><code>cd</code>만 치면 홈으로 돌아간다. <code>cd -</code>는 TV 리모컨의 "이전 채널" 버튼이다.</p>
+<pre class="term">user@ubuntu:~$ ls -l /etc/hostname /etc/passwd
+-rw-r--r-- 1 root root    7 Nov 28 09:12 /etc/hostname
+-rw-r--r-- 1 root root 1932 Dec  1 14:03 /etc/passwd
+user@ubuntu:~$ ls -a
+.  ..  .bash_history  .bashrc  .profile  docs</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>옵션</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-l</code></td>
+<td>자세히 (권한, 소유자, 크기, 날짜)</td>
+</tr>
+<tr>
+<td><code>-a</code></td>
+<td>숨김 파일까지 (<code>.</code>으로 시작하는 파일)</td>
+</tr>
+<tr>
+<td><code>-h</code></td>
+<td>크기를 K, M, G로 읽기 쉽게 (<code>-lh</code>)</td>
+</tr>
+<tr>
+<td><code>-t</code></td>
+<td>수정 시간 순 정렬</td>
+</tr>
+<tr>
+<td><code>-R</code></td>
+<td>하위 디렉터리까지 전부</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>디렉터리 자체의 정보</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ls -l</code> 한 줄의 의미는 7장(권한)에서 자세히 본다. 이름이 <code>.</code>으로 시작하는 파일은 숨김 파일이고, 주로 설정 파일이다(<code>.bashrc</code>).</p>
+<div class="q"><div class="qt"><span class="qn">문제 3-1</span><span>경로 계산</span><span class="lv">난이도 ★★</span></div><p>현재 위치가 <code>/home/user/project</code>일 때, 다음 명령 후의 위치를 쓰시오. (각각 따로 실행)</p>
+<ol>
+<li><code>cd ..</code></li>
+<li><code>cd ../../..</code></li>
+<li><code>cd ./src/../docs</code></li>
+<li><code>cd ~/../</code></li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>/home/user</code></li>
+<li><code>/</code></li>
+<li><code>/home/user/project/docs</code></li>
+<li><code>/home</code></li>
+</ol>
+<p>3번은 <code>src</code>로 들어갔다가 <code>..</code>로 다시 나와서 <code>docs</code>로 가는 것이다. <code>/</code>에서 <code>..</code>을 하면 계속 <code>/</code>에 머문다. 루트에는 부모가 없다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 3-2</span><span>디렉터리 연결</span><span class="lv">난이도 ★</span></div><p>다음 파일이 있을 디렉터리를 쓰시오.</p>
+<ol>
+<li>사용자 계정 목록 <code>passwd</code></li>
+<li>시스템 로그 <code>syslog</code></li>
+<li>첫 번째 디스크 장치 <code>sda</code></li>
+<li>CPU 정보 <code>cpuinfo</code></li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>1 <code>/etc</code>, 2 <code>/var/log</code>, 3 <code>/dev</code>, 4 <code>/proc</code>.</p></details>
+</section>
+<section id="ch4">
+<h2><span class="no">4</span>파일과 디렉터리 다루기</h2>
+<p class="lead">만들고, 복사하고, 옮기고, 지운다. 리눅스에는 휴지통이 없다.</p>
+<h3>4-1. 만들기: mkdir, touch</h3>
+<pre class="term">user@ubuntu:~$ mkdir practice
+user@ubuntu:~$ mkdir -p practice/2026/12     # 중간 디렉터리까지 한 번에
+user@ubuntu:~$ cd practice
+user@ubuntu:~/practice$ touch memo.txt a.log b.log
+user@ubuntu:~/practice$ ls
+2026  a.log  b.log  memo.txt</pre>
+<p><code>touch</code>는 빈 파일을 만든다. 이미 있는 파일에 쓰면 내용은 그대로 두고 수정 시간만 지금으로 바꾼다.</p>
+<h3>4-2. 복사·이동·이름 바꾸기: cp, mv</h3>
+<pre class="term">user@ubuntu:~/practice$ cp memo.txt memo_backup.txt        # 파일 복사
+user@ubuntu:~/practice$ cp -r 2026 2026_copy               # 디렉터리는 -r
+user@ubuntu:~/practice$ mv a.log logs_a.log                # 이름 바꾸기
+user@ubuntu:~/practice$ mkdir logs
+user@ubuntu:~/practice$ mv *.log logs/                     # 여러 파일 옮기기
+user@ubuntu:~/practice$ ls logs
+b.log  logs_a.log</pre>
+<p><code>mv</code>는 같은 디렉터리 안에서는 <strong>이름 바꾸기</strong>, 다른 디렉터리로는 <strong>이동</strong>이다. 리눅스에는 rename 명령 대신 <code>mv</code>를 쓴다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>옵션</th>
+<th>cp / mv 공통 의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-i</code></td>
+<td>덮어쓰기 전에 물어본다</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>무엇을 했는지 보여 준다</td>
+</tr>
+<tr>
+<td><code>-r</code></td>
+<td>(cp) 디렉터리를 통째로</td>
+</tr>
+<tr>
+<td><code>-p</code></td>
+<td>(cp) 권한·시간 정보까지 유지</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4-3. 지우기: rm, rmdir</h3>
+<pre class="term">user@ubuntu:~/practice$ rm memo_backup.txt
+user@ubuntu:~/practice$ rmdir 2026_copy
+rmdir: failed to remove '2026_copy': Directory not empty
+user@ubuntu:~/practice$ rm -r 2026_copy                    # 안에 든 것까지
+user@ubuntu:~/practice$ rm -i memo.txt
+rm: remove regular empty file 'memo.txt'? n</pre>
+<div class="box warn"><span class="t">rm에는 휴지통이 없다</span><p><code>rm</code>으로 지운 파일은 되살리기 매우 어렵다. 특히 <code>rm -rf</code>(묻지 않고 전부 강제로)는 경로 하나만 잘못 써도 큰일이 난다. <code>rm -rf / home/user/tmp</code>처럼 빈칸 하나 실수하면 루트부터 지우려 든다. 지우기 전에 <code>ls</code>로 같은 경로를 먼저 확인하는 습관을 들이자.</p></div>
+
+<h3>4-4. 와일드카드</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>기호</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*</code></td>
+<td>아무 글자 0개 이상</td>
+<td><code>*.log</code> → .log로 끝나는 모든 파일</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>아무 글자 정확히 1개</td>
+<td><code>file?.txt</code> → file1.txt, fileA.txt</td>
+</tr>
+<tr>
+<td><code>[abc]</code></td>
+<td>괄호 안 글자 중 1개</td>
+<td><code>log[12].txt</code> → log1.txt, log2.txt</td>
+</tr>
+<tr>
+<td><code>[0-9]</code></td>
+<td>범위 중 1개</td>
+<td><code>img[0-9].png</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~/practice$ touch img1.png img2.png img10.png report.pdf
+user@ubuntu:~/practice$ ls img?.png
+img1.png  img2.png
+user@ubuntu:~/practice$ ls img*.png
+img1.png  img10.png  img2.png</pre>
+<h3>4-5. 링크: 하드 링크와 심볼릭 링크</h3>
+<pre class="term">user@ubuntu:~/practice$ echo "원본 내용" &gt; origin.txt
+user@ubuntu:~/practice$ ln origin.txt hard.txt          # 하드 링크
+user@ubuntu:~/practice$ ln -s origin.txt soft.txt       # 심볼릭 링크
+user@ubuntu:~/practice$ ls -li origin.txt hard.txt soft.txt
+1312 -rw-rw-r-- 2 user user 14 Dec  3 15:40 hard.txt
+1312 -rw-rw-r-- 2 user user 14 Dec  3 15:40 origin.txt
+1315 lrwxrwxrwx 1 user user 10 Dec  3 15:40 soft.txt -&gt; origin.txt
+user@ubuntu:~/practice$ rm origin.txt
+user@ubuntu:~/practice$ cat hard.txt
+원본 내용
+user@ubuntu:~/practice$ cat soft.txt
+cat: soft.txt: No such file or directory</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>하드 링크</th>
+<th>심볼릭(소프트) 링크</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>정체</td>
+<td>같은 데이터에 붙은 <strong>또 하나의 이름</strong></td>
+<td>원본 <strong>경로를 적어 둔</strong> 바로 가기</td>
+</tr>
+<tr>
+<td>inode 번호</td>
+<td>원본과 같다 (1312)</td>
+<td>다르다 (1315)</td>
+</tr>
+<tr>
+<td>원본을 지우면</td>
+<td>그대로 읽힌다</td>
+<td>깨진다</td>
+</tr>
+<tr>
+<td>디렉터리에</td>
+<td>못 만든다</td>
+<td>만들 수 있다</td>
+</tr>
+<tr>
+<td>다른 파일 시스템(디스크)으로</td>
+<td>못 만든다</td>
+<td>만들 수 있다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ls -l</code> 두 번째 칸의 숫자(2)가 <strong>링크 수</strong>, 즉 이 데이터에 붙은 이름의 개수다. 하드 링크는 모든 이름이 지워져야 데이터가 사라진다.</p>
+<div class="box exam"><span class="t">링크</span><p>하드 링크와 심볼릭 링크 비교표는 거의 매회 나온다. 심볼릭 링크는 <code>ls -l</code>에서 맨 앞이 <code>l</code>이고 권한이 <code>lrwxrwxrwx</code>로 보인다는 점, <code>ln -s 원본 링크이름</code> 순서도 기억하자.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 4-1</span><span>명령 고르기</span><span class="lv">난이도 ★</span></div><p>다음 작업에 알맞은 명령을 한 줄로 쓰시오.</p>
+<ol>
+<li><code>a/b/c</code> 디렉터리를 한 번에 만들기</li>
+<li><code>config.yml</code>을 <code>config.yml.bak</code>으로 복사하기</li>
+<li><code>old_name.txt</code>의 이름을 <code>new_name.txt</code>로 바꾸기</li>
+<li>내용이 든 디렉터리 <code>trash</code>를 통째로 지우기</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>mkdir -p a/b/c</code></li>
+<li><code>cp config.yml config.yml.bak</code></li>
+<li><code>mv old_name.txt new_name.txt</code></li>
+<li><code>rm -r trash</code></li>
+</ol>
+<p>2번은 실무에서 설정 파일을 고치기 전에 매번 하는 습관이다. 고치다 망가져도 백업에서 되돌릴 수 있다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 4-2</span><span>와일드카드</span><span class="lv">난이도 ★★</span></div><p>디렉터리에 <code>a1.txt a2.txt a10.txt b1.txt ab.txt</code>가 있다. 다음 명령에 나오는 파일을 모두 쓰시오.</p>
+<ol>
+<li><code>ls a?.txt</code></li>
+<li><code>ls a*.txt</code></li>
+<li><code>ls [ab]1.txt</code></li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>a1.txt a2.txt ab.txt</code> — <code>?</code>는 정확히 한 글자. <code>a10.txt</code>는 두 글자라 빠진다.</li>
+<li><code>a1.txt a10.txt a2.txt ab.txt</code> — <code>*</code>는 아무 글자 몇 개든.</li>
+<li><code>a1.txt b1.txt</code></li>
+</ol></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 4-3</span><span>링크</span><span class="lv">난이도 ★★</span></div><p>다음 설명 중 <strong>틀린</strong> 것은?</p>
+<ol>
+<li>하드 링크는 원본 파일을 지워도 내용을 읽을 수 있다.</li>
+<li>심볼릭 링크는 디렉터리에도 만들 수 있다.</li>
+<li>하드 링크와 원본은 inode 번호가 다르다.</li>
+<li>심볼릭 링크는 원본이 지워지면 사용할 수 없다.</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>3번. 하드 링크는 원본과 <strong>같은 inode</strong>를 가리키는 또 하나의 이름이라 inode 번호가 같다. inode는 파일의 실제 정보(권한, 크기, 데이터 위치)를 담은 번호표라고 생각하면 된다.</p></details>
+</section>
+<section id="ch5">
+<h2><span class="no">5</span>파일 내용 보기와 vi</h2>
+<p class="lead">설정 파일을 읽고 고치는 일이 서버 관리의 절반이다.</p>
+<h3>5-1. 내용 보기</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cat 파일</code></td>
+<td>전체 출력. 짧은 파일</td>
+</tr>
+<tr>
+<td><code>cat -n 파일</code></td>
+<td>줄 번호 붙여 출력</td>
+</tr>
+<tr>
+<td><code>less 파일</code></td>
+<td>한 화면씩. 긴 파일 (<code>q</code> 종료, <code>/</code> 검색)</td>
+</tr>
+<tr>
+<td><code>head -n 5 파일</code></td>
+<td>앞 5줄</td>
+</tr>
+<tr>
+<td><code>tail -n 5 파일</code></td>
+<td>뒤 5줄</td>
+</tr>
+<tr>
+<td><code>tail -f 파일</code></td>
+<td>끝에 새로 추가되는 줄을 계속 보여 줌</td>
+</tr>
+<tr>
+<td><code>wc 파일</code></td>
+<td>줄 수, 단어 수, 바이트 수</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ head -n 3 /etc/passwd
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+user@ubuntu:~$ wc -l /etc/passwd
+32 /etc/passwd</pre>
+<p><code>tail -f</code>는 로그를 볼 때 정말 많이 쓴다. 웹 서버 로그를 <code>tail -f</code>로 띄워 놓고 브라우저로 접속하면 접속 기록이 실시간으로 올라온다. <kbd>Ctrl</kbd>+<kbd>C</kbd>로 멈춘다.</p>
+<pre class="term">root@ubuntu:~# tail -f /var/log/syslog</pre>
+<h3>5-2. vi(vim) 편집기</h3>
+<p>서버에는 메모장 같은 화면 편집기가 없는 경우가 많다. 어느 리눅스에나 들어 있는 <code>vi</code>는 꼭 기본 조작을 익혀 둬야 한다. vi는 <strong>모드</strong>가 있다는 점이 다른 편집기와 다르다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>모드</th>
+<th>들어가는 법</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>명령 모드</td>
+<td><kbd>Esc</kbd> (시작하면 여기)</td>
+<td>이동, 삭제, 복사, 붙여넣기</td>
+</tr>
+<tr>
+<td>입력 모드</td>
+<td><code>i</code>, <code>a</code>, <code>o</code></td>
+<td>글자 입력</td>
+</tr>
+<tr>
+<td>마지막 행(ex) 모드</td>
+<td><code>:</code></td>
+<td>저장, 종료, 검색·치환</td>
+</tr>
+</tbody>
+</table></div>
+<p>처음엔 이것만 외우자.</p>
+<pre class="code">vi memo.txt   → 파일 열기
+i             → 입력 시작 (커서 앞에)
+(글자 입력)
+Esc           → 명령 모드로
+:wq           → 저장하고 종료
+:q!           → 저장하지 않고 강제 종료</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>명령 모드 키</th>
+<th>동작</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>h</code> <code>j</code> <code>k</code> <code>l</code></td>
+<td>왼쪽·아래·위·오른쪽 (방향키도 된다)</td>
+</tr>
+<tr>
+<td><code>gg</code> / <code>G</code></td>
+<td>파일 맨 처음 / 맨 끝</td>
+</tr>
+<tr>
+<td><code>dd</code></td>
+<td>한 줄 삭제(잘라내기)</td>
+</tr>
+<tr>
+<td><code>yy</code></td>
+<td>한 줄 복사</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>붙여넣기 (커서 아래)</td>
+</tr>
+<tr>
+<td><code>u</code></td>
+<td>되돌리기</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>글자 하나 삭제</td>
+</tr>
+<tr>
+<td><code>/단어</code></td>
+<td>아래로 검색, <code>n</code> 다음</td>
+</tr>
+<tr>
+<td><code>o</code></td>
+<td>아래에 새 줄 만들고 입력 모드</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ex 모드</th>
+<th>동작</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>:w</code></td>
+<td>저장</td>
+</tr>
+<tr>
+<td><code>:q</code></td>
+<td>종료</td>
+</tr>
+<tr>
+<td><code>:wq</code> 또는 <code>:x</code></td>
+<td>저장 후 종료</td>
+</tr>
+<tr>
+<td><code>:q!</code></td>
+<td>저장 안 하고 강제 종료</td>
+</tr>
+<tr>
+<td><code>:set nu</code></td>
+<td>줄 번호 보이기</td>
+</tr>
+<tr>
+<td><code>:10</code></td>
+<td>10번째 줄로 이동</td>
+</tr>
+<tr>
+<td><code>:%s/old/new/g</code></td>
+<td>파일 전체에서 old를 new로 바꾸기</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box"><span class="t">vi에서 갇혔을 때</span><p>뭘 눌렀는지 모르겠고 화면이 이상하면 <kbd>Esc</kbd>를 두세 번 누른 다음 <code>:q!</code> Enter. 저장하지 않고 빠져나온다. 처음 vi를 쓰는 사람의 90%가 "나가는 법"을 몰라서 당황한다.</p></div>
+
+<p>nano는 화면 아래에 단축키가 나와서 vi보다 쉽다. <code>^X</code>는 <kbd>Ctrl</kbd>+<kbd>X</kbd>(종료), <code>^O</code>는 저장이다. 다만 시험과 실무에서는 vi를 기준으로 한다.</p>
+<div class="box exam"><span class="t">vi 명령</span><p><code>dd</code>, <code>yy</code>, <code>p</code>, <code>u</code>, <code>:wq</code>, <code>:q!</code>, <code>:%s/a/b/g</code>, <code>:set nu</code>, <code>/검색</code> 같은 명령의 기능을 고르는 문제가 매회 나온다. 숫자를 앞에 붙이면 반복(<code>3dd</code> = 3줄 삭제, <code>5yy</code> = 5줄 복사)이라는 것도 기억하자.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 5-1</span><span>로그 보기</span><span class="lv">난이도 ★</span></div><p>다음 작업에 알맞은 명령을 쓰시오.</p>
+<ol>
+<li><code>/var/log/syslog</code>의 마지막 20줄만 보기</li>
+<li>웹 서버 로그 <code>/var/log/nginx/access.log</code>에 새로 쌓이는 줄을 실시간으로 보기</li>
+<li><code>/etc/services</code>가 몇 줄인지 세기</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>tail -n 20 /var/log/syslog</code></li>
+<li><code>tail -f /var/log/nginx/access.log</code></li>
+<li><code>wc -l /etc/services</code></li>
+</ol></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 5-2</span><span>vi 키</span><span class="lv">난이도 ★★</span></div><p>vi로 파일을 열었다. 다음 동작에 해당하는 키를 쓰시오.</p>
+<ol>
+<li>현재 줄을 포함해 3줄 삭제</li>
+<li>방금 한 작업 되돌리기</li>
+<li>파일 전체의 <code>http</code>를 <code>https</code>로 바꾸기</li>
+<li>고친 내용을 버리고 나가기</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>1 <code>3dd</code>, 2 <code>u</code>, 3 <code>:%s/http/https/g</code>, 4 <code>:q!</code></p>
+<p>3번에서 <code>%</code>는 "파일 전체 줄", 끝의 <code>g</code>는 "한 줄에 여러 개 있으면 전부"다. <code>g</code>를 빼면 줄마다 첫 번째 것만 바뀐다.</p></details>
+</section>
+<section id="ch6">
+<h2><span class="no">6</span>사용자와 그룹</h2>
+<p class="lead">리눅스는 처음부터 여러 사람이 함께 쓰도록 만들어졌다. 누가 무엇을 할 수 있는지가 보안의 시작이다.</p>
+<h3>6-1. root와 sudo</h3>
+<p><strong>root</strong>는 시스템의 모든 것을 할 수 있는 관리자 계정이다(사용자 번호 UID 0). 평소에는 일반 사용자로 일하고, 관리자 권한이 필요한 명령 앞에만 <code>sudo</code>를 붙인다.</p>
+<pre class="term">user@ubuntu:~$ apt update
+E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)
+user@ubuntu:~$ sudo apt update
+[sudo] password for user:</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sudo 명령</code></td>
+<td>이 명령 하나만 root 권한으로 (내 비밀번호 입력)</td>
+</tr>
+<tr>
+<td><code>sudo -i</code></td>
+<td>root 셸로 들어가기</td>
+</tr>
+<tr>
+<td><code>su - 사용자</code></td>
+<td>다른 사용자로 전환 (그 사용자 비밀번호 입력)</td>
+</tr>
+<tr>
+<td><code>su -</code></td>
+<td>root로 전환 (root 비밀번호 입력)</td>
+</tr>
+<tr>
+<td><code>exit</code></td>
+<td>원래 사용자로 돌아오기</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>sudo</code>를 쓸 수 있는 사람은 Ubuntu에서는 <code>sudo</code> 그룹, Rocky에서는 <code>wheel</code> 그룹 회원이다. <code>su -</code>에서 <code>-</code>를 붙이면 그 사용자의 환경(홈 디렉터리, 환경 변수)까지 통째로 바꿔 로그인한다.</p>
+<h3>6-2. 사용자 정보 파일</h3>
+<pre class="term">user@ubuntu:~$ grep user /etc/passwd
+user:x:1000:1000:User,,,:/home/user:/bin/bash</pre>
+<p><code>/etc/passwd</code>는 콜론(<code>:</code>)으로 나뉜 7개 칸으로 되어 있다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>칸</th>
+<th>값</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>user</code></td>
+<td>사용자 이름</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>x</code></td>
+<td>비밀번호 (실제는 <code>/etc/shadow</code>에)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>1000</code></td>
+<td>UID (사용자 번호, root는 0)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>1000</code></td>
+<td>GID (기본 그룹 번호)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>User,,,</code></td>
+<td>설명(이름 등)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>/home/user</code></td>
+<td>홈 디렉터리</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>/bin/bash</code></td>
+<td>로그인 셸 (<code>/usr/sbin/nologin</code>이면 로그인 불가)</td>
+</tr>
+</tbody>
+</table></div>
+<p>암호화된 비밀번호는 root만 읽을 수 있는 <code>/etc/shadow</code>에, 그룹 정보는 <code>/etc/group</code>에 있다.</p>
+<div class="box exam"><span class="t">사용자 파일</span><p><code>/etc/passwd</code> 7개 필드 순서, UID 0 = root, 시스템 계정은 UID 1~999(배포판마다 다름), 일반 사용자는 1000부터(Rocky·Ubuntu 기준). <code>/etc/shadow</code>, <code>/etc/group</code>, 새 사용자 홈에 복사되는 기본 파일이 있는 <code>/etc/skel</code>, 기본값 설정 파일 <code>/etc/default/useradd</code>, <code>/etc/login.defs</code>가 자주 나온다.</p></div>
+
+<h3>6-3. 사용자 만들고 지우기</h3>
+<pre class="term">root@ubuntu:~# useradd -m -s /bin/bash kim     # -m 홈 디렉터리 생성, -s 셸 지정
+root@ubuntu:~# passwd kim                       # 비밀번호 설정
+New password:
+Retype new password:
+passwd: password updated successfully
+root@ubuntu:~# id kim
+uid=1001(kim) gid=1001(kim) groups=1001(kim)
+root@ubuntu:~# usermod -aG sudo kim              # sudo 그룹에 추가 (-a 꼭!)
+root@ubuntu:~# id kim
+uid=1001(kim) gid=1001(kim) groups=1001(kim),27(sudo)
+root@ubuntu:~# userdel -r kim                    # -r 홈 디렉터리까지 삭제</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>자주 쓰는 옵션</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>useradd</code></td>
+<td><code>-m</code> 홈 생성, <code>-s</code> 셸, <code>-u</code> UID 지정, <code>-g</code> 기본 그룹, <code>-G</code> 추가 그룹, <code>-d</code> 홈 경로, <code>-e</code> 만료일</td>
+</tr>
+<tr>
+<td><code>usermod</code></td>
+<td><code>-aG 그룹</code> 그룹 추가, <code>-s</code> 셸 변경, <code>-L</code> 잠금, <code>-U</code> 잠금 해제, <code>-l</code> 이름 변경</td>
+</tr>
+<tr>
+<td><code>userdel</code></td>
+<td><code>-r</code> 홈 디렉터리와 메일까지 삭제</td>
+</tr>
+<tr>
+<td><code>passwd</code></td>
+<td><code>-l</code> 잠금, <code>-u</code> 해제, <code>-d</code> 비밀번호 삭제, <code>-S</code> 상태 보기</td>
+</tr>
+<tr>
+<td><code>chage</code></td>
+<td><code>-l</code> 정보 보기, <code>-M</code> 최대 사용 일수, <code>-E</code> 만료일</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ubuntu에서는 대화형으로 물어 가며 만들어 주는 <code>adduser</code>도 많이 쓴다.</p>
+<div class="box warn"><span class="t">usermod -G 에서 -a 를 빼면</span><p><code>usermod -G sudo kim</code>처럼 <code>-a</code>(append) 없이 쓰면 기존 추가 그룹이 <strong>전부 빠지고</strong> sudo 그룹 하나만 남는다. 관리자 계정에서 이 실수를 하면 sudo를 못 쓰게 되는 사고가 난다.</p></div>
+
+<h3>6-4. 그룹</h3>
+<pre class="term">root@ubuntu:~# groupadd dev
+root@ubuntu:~# usermod -aG dev user
+root@ubuntu:~# groups user
+user : user sudo dev
+root@ubuntu:~# gpasswd -d user dev          # 그룹에서 빼기
+Removing user user from group dev</pre>
+<p>그룹은 "같은 파일을 함께 쓸 사람들"을 묶는 단위다. 개발팀 전체가 <code>/srv/project</code>를 쓰게 하려면, <code>dev</code> 그룹을 만들고 디렉터리 그룹을 <code>dev</code>로 바꾼 뒤 그룹 권한을 준다(7장).</p>
+<h3>6-5. 누가 접속해 있나</h3>
+<pre class="term">user@ubuntu:~$ who
+user     pts/0        2026-12-03 15:02 (192.168.0.5)
+kim      pts/1        2026-12-03 15:30 (192.168.0.8)
+user@ubuntu:~$ last -n 3        # 최근 로그인 기록
+user@ubuntu:~$ w                # 접속자와 하는 일</pre>
+<div class="q"><div class="qt"><span class="qn">문제 6-1</span><span>passwd 해석</span><span class="lv">난이도 ★★</span></div><p><code>/etc/passwd</code>의 다음 줄을 보고 답하시오.</p>
+<pre class="code">backup:x:34:34:backup:/var/backups:/usr/sbin/nologin</pre>
+<ol>
+<li>UID</li>
+<li>홈 디렉터리</li>
+<li>이 계정으로 로그인할 수 있는가?</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li>34</li>
+<li><code>/var/backups</code></li>
+<li>없다. 셸이 <code>/usr/sbin/nologin</code>이라 로그인하면 바로 거부된다.</li>
+</ol>
+<p>UID가 1000 미만이고 셸이 nologin인 계정은 사람이 아니라 프로그램(서비스)이 쓰는 <strong>시스템 계정</strong>이다. 웹 서버는 <code>www-data</code>, 데이터베이스는 <code>mysql</code> 계정으로 돈다. root로 서비스를 돌리지 않는 이유는, 해킹당했을 때 피해를 그 계정 권한 안으로 줄이기 위해서다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 6-2</span><span>사용자 관리</span><span class="lv">난이도 ★★</span></div><p>다음 작업을 순서대로 하는 명령을 쓰시오. (root로 실행)</p>
+<ol>
+<li>홈 디렉터리와 bash 셸을 가진 사용자 <code>lee</code> 만들기</li>
+<li><code>lee</code>의 비밀번호 설정</li>
+<li><code>lee</code>를 기존 그룹을 유지한 채 <code>dev</code> 그룹에 추가</li>
+<li><code>lee</code> 계정 잠그기</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><pre class="term">root@ubuntu:~# useradd -m -s /bin/bash lee
+root@ubuntu:~# passwd lee
+root@ubuntu:~# usermod -aG dev lee
+root@ubuntu:~# usermod -L lee</pre>
+<p>4번은 <code>passwd -l lee</code>도 된다. 퇴사자 계정을 바로 지우지 않고 잠가 두는 건, 그 사람이 만든 파일과 기록을 확인할 시간이 필요해서다.</p></details>
+</section>
+<section id="ch7">
+<h2><span class="no">7</span>권한</h2>
+<p class="lead">rwx 아홉 글자와 숫자 세 개. 리눅스마스터에서 가장 많이 나오고, 실무에서 가장 많이 사고 나는 곳.</p>
+<h3>7-1. ls -l 한 줄 읽기</h3>
+<pre class="term">user@ubuntu:~$ ls -l
+-rwxr-x--- 1 user dev  1240 Dec  3 16:00 deploy.sh
+drwxr-xr-x 2 user user 4096 Dec  3 16:01 docs</pre>
+<figure class="fig"><svg viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="권한 문자열을 종류, 소유자, 그룹, 기타로 나눈 그림">
+<style>
+.pm-c{font-family:var(--mono);font-size:30px;font-weight:700;text-anchor:middle;fill:var(--ink)}
+.pm-b{fill:none;stroke-width:2;rx:8;opacity:0;animation:pmb 6s infinite}
+.pm-1{stroke:var(--sub);animation-delay:0s}.pm-2{stroke:var(--accent);animation-delay:.6s}.pm-3{stroke:var(--hi);animation-delay:1.2s}.pm-4{stroke:var(--warn);animation-delay:1.8s}
+@keyframes pmb{0%{opacity:0;transform:translateY(6px)}8%,90%{opacity:1;transform:none}100%{opacity:0}}
+.pm-t{font-family:var(--font);font-size:14px;font-weight:700;text-anchor:middle;fill:var(--ink);opacity:0;animation:pmb 6s infinite}
+.pm-n{font-family:var(--mono);font-size:16px;font-weight:700;text-anchor:middle;opacity:0;animation:pmb 6s infinite}
+.pm-s{font-family:var(--font);font-size:12px;text-anchor:middle;fill:var(--sub);opacity:0;animation:pmb 6s infinite}
+</style>
+<text class="pm-c" x="80" y="70">-</text>
+<text class="pm-c" x="170" y="70">r</text><text class="pm-c" x="210" y="70">w</text><text class="pm-c" x="250" y="70">x</text>
+<text class="pm-c" x="340" y="70">r</text><text class="pm-c" x="380" y="70">-</text><text class="pm-c" x="420" y="70">x</text>
+<text class="pm-c" x="510" y="70">-</text><text class="pm-c" x="550" y="70">-</text><text class="pm-c" x="590" y="70">-</text>
+<rect class="pm-b pm-1" x="58" y="36" width="44" height="48" rx="8"/>
+<rect class="pm-b pm-2" x="148" y="36" width="124" height="48" rx="8"/>
+<rect class="pm-b pm-3" x="318" y="36" width="124" height="48" rx="8"/>
+<rect class="pm-b pm-4" x="488" y="36" width="124" height="48" rx="8"/>
+<text class="pm-t" x="80" y="116" style="animation-delay:0s">종류</text>
+<text class="pm-t" x="210" y="116" style="animation-delay:.6s">소유자 (u)</text>
+<text class="pm-t" x="380" y="116" style="animation-delay:1.2s">그룹 (g)</text>
+<text class="pm-t" x="550" y="116" style="animation-delay:1.8s">기타 (o)</text>
+<text class="pm-s" x="80" y="140" style="animation-delay:0s">- 파일 · d 디렉터리 · l 링크</text>
+<text class="pm-n" x="210" y="150" style="animation-delay:2.4s;fill:var(--accent)">4+2+1 = 7</text>
+<text class="pm-n" x="380" y="150" style="animation-delay:2.7s;fill:var(--accent)">4+0+1 = 5</text>
+<text class="pm-n" x="550" y="150" style="animation-delay:3s;fill:var(--accent)">0+0+0 = 0</text>
+<text class="pm-s" x="380" y="186" style="animation-delay:3.3s;font-size:13px">r = 4 · w = 2 · x = 1  →  chmod 750</text>
+</svg><figcaption>권한 열 글자는 파일 종류 1글자 + 소유자·그룹·기타 사용자 3글자씩.</figcaption></figure>
+
+<div class="tw"><table>
+<thead>
+<tr>
+<th>칸</th>
+<th>예</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>-</code> / <code>d</code> / <code>l</code></td>
+<td>일반 파일 / 디렉터리 / 심볼릭 링크</td>
+</tr>
+<tr>
+<td>2~10</td>
+<td><code>rwxr-x---</code></td>
+<td>소유자·그룹·기타 사용자의 권한</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>1</code></td>
+<td>링크 수</td>
+</tr>
+<tr>
+<td>12, 13</td>
+<td><code>user dev</code></td>
+<td>소유자, 그룹</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>1240</code></td>
+<td>크기(바이트)</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>Dec 3 16:00</code></td>
+<td>수정 시각</td>
+</tr>
+</tbody>
+</table></div>
+<h3>7-2. r, w, x의 뜻</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>권한</th>
+<th>파일에서</th>
+<th>디렉터리에서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r</code> (4)</td>
+<td>내용 읽기</td>
+<td>안의 파일 <strong>목록</strong> 보기 (<code>ls</code>)</td>
+</tr>
+<tr>
+<td><code>w</code> (2)</td>
+<td>내용 고치기</td>
+<td>안에 파일 <strong>만들기·지우기·이름 바꾸기</strong></td>
+</tr>
+<tr>
+<td><code>x</code> (1)</td>
+<td>실행하기</td>
+<td>안으로 <strong>들어가기</strong> (<code>cd</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>디렉터리의 <code>w</code>가 중요하다. 파일을 지울 수 있는지는 <strong>파일 권한이 아니라 그 파일이 든 디렉터리의 w 권한</strong>이 정한다.</p>
+<h3>7-3. chmod: 권한 바꾸기</h3>
+<p>숫자로: 소유자·그룹·기타 각각 r=4, w=2, x=1을 더한 세 자리.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>숫자</th>
+<th>권한</th>
+<th>자주 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>755</td>
+<td><code>rwxr-xr-x</code></td>
+<td>실행 파일, 디렉터리</td>
+</tr>
+<tr>
+<td>644</td>
+<td><code>rw-r--r--</code></td>
+<td>일반 파일</td>
+</tr>
+<tr>
+<td>700</td>
+<td><code>rwx------</code></td>
+<td>나만 쓰는 디렉터리</td>
+</tr>
+<tr>
+<td>600</td>
+<td><code>rw-------</code></td>
+<td>비밀 키, 비밀번호 파일</td>
+</tr>
+<tr>
+<td>750</td>
+<td><code>rwxr-x---</code></td>
+<td>팀만 쓰는 스크립트</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ touch run.sh
+user@ubuntu:~$ ls -l run.sh
+-rw-rw-r-- 1 user user 0 Dec  3 16:10 run.sh
+user@ubuntu:~$ chmod 755 run.sh
+user@ubuntu:~$ ls -l run.sh
+-rwxr-xr-x 1 user user 0 Dec  3 16:10 run.sh
+user@ubuntu:~$ chmod g-x,o-rx run.sh       # 기호로: 그룹 x 빼고, 기타 r,x 빼기
+user@ubuntu:~$ ls -l run.sh
+-rwxr----- 1 user user 0 Dec  3 16:10 run.sh
+user@ubuntu:~$ chmod u=rw,go= run.sh        # 소유자는 rw, 그룹·기타는 없음
+user@ubuntu:~$ ls -l run.sh
+-rw------- 1 user user 0 Dec  3 16:10 run.sh</pre>
+<p>기호 방식: <strong>누구</strong>(<code>u</code> 소유자, <code>g</code> 그룹, <code>o</code> 기타, <code>a</code> 모두) + <strong>어떻게</strong>(<code>+</code> 추가, <code>-</code> 빼기, <code>=</code> 정확히 이것만) + <strong>무엇을</strong>(<code>r</code> <code>w</code> <code>x</code>). 디렉터리와 안의 파일 전체에 적용하려면 <code>-R</code>.</p>
+<div class="box warn"><span class="t">chmod 777</span><p>"권한 에러가 나서 777로 바꿨더니 된다"는 해결이 아니다. 모든 사용자가 읽고 고치고 실행할 수 있게 문을 다 열어 둔 것이다. 웹 서버 업로드 폴더를 777로 두었다가 해킹 파일이 올라와 실행되는 사고가 실제로 흔하다. 필요한 사람에게 필요한 권한만 준다.</p></div>
+
+<h3>7-4. chown: 주인 바꾸기</h3>
+<pre class="term">root@ubuntu:~# chown kim report.txt            # 소유자만
+root@ubuntu:~# chown kim:dev report.txt        # 소유자와 그룹
+root@ubuntu:~# chown :dev report.txt           # 그룹만 (chgrp dev report.txt 와 같다)
+root@ubuntu:~# chown -R www-data:www-data /var/www/html</pre>
+<p>소유자를 바꾸는 건 root만 할 수 있다.</p>
+<h3>7-5. umask: 기본 권한</h3>
+<p>새로 만든 파일은 처음부터 어떤 권한을 갖고 태어날까? 기준값(파일 666, 디렉터리 777)에서 <strong>umask 값을 빼서</strong> 정해진다.</p>
+<pre class="term">user@ubuntu:~$ umask
+0002
+user@ubuntu:~$ touch f.txt; mkdir d
+user@ubuntu:~$ ls -ld f.txt d
+drwxrwxr-x 2 user user 4096 Dec  3 16:20 d
+-rw-rw-r-- 1 user user    0 Dec  3 16:20 f.txt
+user@ubuntu:~$ umask 027
+user@ubuntu:~$ touch g.txt; ls -l g.txt
+-rw-r----- 1 user user 0 Dec  3 16:21 g.txt</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>umask</th>
+<th>파일 (666 기준)</th>
+<th>디렉터리 (777 기준)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>002</td>
+<td>664 <code>rw-rw-r--</code></td>
+<td>775 <code>rwxrwxr-x</code></td>
+</tr>
+<tr>
+<td>022</td>
+<td>644 <code>rw-r--r--</code></td>
+<td>755 <code>rwxr-xr-x</code></td>
+</tr>
+<tr>
+<td>027</td>
+<td>640 <code>rw-r-----</code></td>
+<td>750 <code>rwxr-x---</code></td>
+</tr>
+<tr>
+<td>077</td>
+<td>600 <code>rw-------</code></td>
+<td>700 <code>rwx------</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>파일은 기준이 666이라 처음부터 실행 권한(x)이 없다. 그래서 스크립트를 만들면 늘 <code>chmod +x</code>를 따로 해야 한다.</p>
+<h3>7-6. 특수 권한</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>권한</th>
+<th>숫자</th>
+<th>표시</th>
+<th>의미</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SetUID</td>
+<td>4000</td>
+<td>소유자 x 자리에 <code>s</code></td>
+<td>실행하는 동안 <strong>파일 소유자</strong> 권한으로 실행</td>
+<td><code>/usr/bin/passwd</code></td>
+</tr>
+<tr>
+<td>SetGID</td>
+<td>2000</td>
+<td>그룹 x 자리에 <code>s</code></td>
+<td>실행 시 그룹 권한 / 디렉터리면 새 파일이 그 그룹을 물려받음</td>
+<td>팀 공유 폴더</td>
+</tr>
+<tr>
+<td>Sticky bit</td>
+<td>1000</td>
+<td>기타 x 자리에 <code>t</code></td>
+<td>디렉터리에서 <strong>자기 파일만</strong> 지울 수 있음</td>
+<td><code>/tmp</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ ls -l /usr/bin/passwd
+-rwsr-xr-x 1 root root 64152 May 30  2024 /usr/bin/passwd
+user@ubuntu:~$ ls -ld /tmp
+drwxrwxrwt 18 root root 4096 Dec  3 16:22 /tmp
+user@ubuntu:~$ chmod 4755 myprog       # SetUID 걸기
+user@ubuntu:~$ chmod 1777 shared       # Sticky bit</pre>
+<p>일반 사용자가 <code>passwd</code>로 자기 비밀번호를 바꿀 수 있는 이유가 SetUID다. 비밀번호가 저장된 <code>/etc/shadow</code>는 root만 쓸 수 있는데, <code>passwd</code> 프로그램이 실행되는 동안은 소유자인 root 권한으로 돌기 때문이다. 대문자 <code>S</code>나 <code>T</code>로 보이면 특수 권한은 걸렸는데 그 자리의 x가 없다는 뜻이다.</p>
+<div class="box exam"><span class="t">권한 계산</span><p><code>chmod 754</code> → <code>rwxr-xr--</code>, umask 022일 때 새 파일·디렉터리 권한, SetUID(4)·SetGID(2)·Sticky(1)의 숫자와 표시 위치, <code>find / -perm -4000</code>(SetUID 파일 찾기)은 매 회 나온다. 보안 점검에서도 SetUID 파일 목록 확인은 기본이다.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 7-1</span><span>숫자 ↔ 기호</span><span class="lv">난이도 ★★</span></div><ol>
+<li><code>chmod 640 a.txt</code> 후 <code>ls -l</code>에 보이는 권한은?</li>
+<li><code>rwxr-x--x</code>를 숫자로 쓰면?</li>
+<li><code>-rwsr-xr-x</code>를 숫자 네 자리로 쓰면?</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>-rw-r-----</code> (6 = 4+2, 4 = 4, 0)</li>
+<li>751 (7, 4+1, 1)</li>
+<li>4755 (SetUID 4 + 755)</li>
+</ol></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 7-2</span><span>지울 수 있을까</span><span class="lv">난이도 ★★★</span></div><p><code>/srv/share</code> 디렉터리 권한이 <code>drwxrwxrwt root root</code>이고, 그 안에 <code>kim</code>이 만든 <code>-rw-rw-rw- kim kim memo.txt</code>가 있다. 사용자 <code>lee</code>는 이 파일을 (1) 고칠 수 있는가, (2) 지울 수 있는가?</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>(1) 고칠 수 있다. 파일 권한에서 기타 사용자에게 <code>w</code>가 있다.
+(2) 지울 수 없다. 디렉터리에 Sticky bit(<code>t</code>)가 있어서 파일 소유자(kim), 디렉터리 소유자, root만 지울 수 있다.</p>
+<p>Sticky bit가 없었다면 디렉터리의 <code>w</code> 권한만으로 남의 파일도 지울 수 있다. <code>/tmp</code>처럼 모두가 쓰는 공용 디렉터리에 Sticky bit를 거는 이유다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 7-3</span><span>umask</span><span class="lv">난이도 ★★</span></div><p>umask가 <code>026</code>일 때 새로 만든 파일과 디렉터리의 권한을 기호로 쓰시오.</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>파일 <code>rw-r-----</code> (666 - 026 = 640), 디렉터리 <code>rwxr-x--x</code> (777 - 026 = 751).</p>
+<p>정확히는 빼기가 아니라 "umask에 켜진 비트를 끈다"는 연산이라, 파일 기준 6(rw-)에서 2(w)를 끄면 4(r--)가 되고, 6(rw-)에서 6을 끄면 0이 된다. 예를 들어 umask 033일 때 파일은 666 - 033 = 633이 아니라 644다(원래 없는 x를 뺄 수는 없다). 시험에 이 함정이 나온다.</p></details>
+</section>
+<section id="ch8">
+<h2><span class="no">8</span>리다이렉션과 파이프</h2>
+<p class="lead">명령의 결과를 파일로 보내고, 다른 명령으로 흘려보낸다. 리눅스 명령의 진짜 힘은 조합에서 나온다.</p>
+<h3>8-1. 표준 입력·출력·에러</h3>
+<p>모든 명령에는 통로가 세 개 있다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>이름</th>
+<th>번호</th>
+<th>기본 연결</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>표준 입력 (stdin)</td>
+<td>0</td>
+<td>키보드</td>
+</tr>
+<tr>
+<td>표준 출력 (stdout)</td>
+<td>1</td>
+<td>화면</td>
+</tr>
+<tr>
+<td>표준 에러 (stderr)</td>
+<td>2</td>
+<td>화면</td>
+</tr>
+</tbody>
+</table></div>
+<h3>8-2. 리다이렉션</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>기호</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&gt;</code></td>
+<td>출력을 파일로 (<strong>덮어쓰기</strong>)</td>
+</tr>
+<tr>
+<td><code>&gt;&gt;</code></td>
+<td>출력을 파일 끝에 <strong>덧붙이기</strong></td>
+</tr>
+<tr>
+<td><code>2&gt;</code></td>
+<td>에러만 파일로</td>
+</tr>
+<tr>
+<td><code>&amp;&gt;</code> 또는 <code>&gt; 파일 2&gt;&amp;1</code></td>
+<td>출력과 에러 모두 파일로</td>
+</tr>
+<tr>
+<td><code>&lt;</code></td>
+<td>파일 내용을 입력으로</td>
+</tr>
+<tr>
+<td><code>&gt; /dev/null</code></td>
+<td>출력을 버린다</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ echo "첫 줄" &gt; note.txt
+user@ubuntu:~$ echo "둘째 줄" &gt;&gt; note.txt
+user@ubuntu:~$ cat note.txt
+첫 줄
+둘째 줄
+user@ubuntu:~$ ls /etc/hostname /nope &gt; ok.txt 2&gt; err.txt
+user@ubuntu:~$ cat ok.txt
+/etc/hostname
+user@ubuntu:~$ cat err.txt
+ls: cannot access '/nope': No such file or directory
+user@ubuntu:~$ find / -name "*.conf" 2&gt;/dev/null | head -3
+/etc/ld.so.conf
+/etc/adduser.conf
+/etc/sysctl.conf</pre>
+<p><code>2&gt;/dev/null</code>은 "Permission denied" 같은 에러를 숨기고 결과만 보고 싶을 때 자주 쓴다. <code>/dev/null</code>은 넣는 건 뭐든 사라지는 블랙홀 파일이다.</p>
+<div class="box warn"><span class="t">ockquote>
+<p>한 번에 파일이 비워진다</p>
+</blockqu</span><p><code>sort data.txt &gt; data.txt</code>처럼 같은 파일을 읽으면서 <code>&gt;</code>로 쓰면, 셸이 명령을 실행하기 <strong>전에</strong> 파일을 먼저 비워 버려서 결과가 빈 파일이 된다. 결과는 다른 파일로 받은 뒤 <code>mv</code>로 바꾼다.</p></div>
+
+<h3>8-3. 파이프 |</h3>
+<p><code>A | B</code>는 A의 출력을 B의 입력으로 넘긴다. 작은 명령을 레고처럼 이어 붙인다.</p>
+<pre class="term">user@ubuntu:~$ ls /etc | wc -l                 # /etc 안 항목 수
+196
+user@ubuntu:~$ cat /etc/passwd | grep bash     # bash 쓰는 계정
+root:x:0:0:root:/root:/bin/bash
+user:x:1000:1000:User,,,:/home/user:/bin/bash
+user@ubuntu:~$ history | grep apt | tail -3</pre>
+<h3>8-4. 파이프와 짝꿍 명령들</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>grep 패턴</code></td>
+<td>패턴이 든 줄만</td>
+</tr>
+<tr>
+<td><code>sort</code></td>
+<td>정렬 (<code>-n</code> 숫자, <code>-r</code> 역순, <code>-k2</code> 2번째 칸 기준, <code>-t:</code> 구분자)</td>
+</tr>
+<tr>
+<td><code>uniq</code></td>
+<td>연속된 중복 제거 (<code>-c</code> 개수 세기). 보통 <code>sort</code> 다음에</td>
+</tr>
+<tr>
+<td><code>cut</code></td>
+<td>칸 자르기 (<code>-d:</code> 구분자, <code>-f1,3</code> 1·3번째 칸)</td>
+</tr>
+<tr>
+<td><code>wc</code></td>
+<td>줄(<code>-l</code>)·단어(<code>-w</code>)·글자(<code>-c</code>) 수</td>
+</tr>
+<tr>
+<td><code>head</code>, <code>tail</code></td>
+<td>앞·뒤 몇 줄</td>
+</tr>
+<tr>
+<td><code>tr</code></td>
+<td>글자 바꾸기 (<code>tr a-z A-Z</code>)</td>
+</tr>
+<tr>
+<td><code>tee 파일</code></td>
+<td>화면에도 보여 주고 파일에도 저장</td>
+</tr>
+</tbody>
+</table></div>
+<p>실습용 로그 파일을 만들어 보자.</p>
+<pre class="term">user@ubuntu:~$ printf "10.0.0.1 GET /index 200\n10.0.0.2 GET /login 404\n10.0.0.1 POST /login 200\n10.0.0.3 GET /admin 404\n10.0.0.1 GET /index 200\n" &gt; access.log
+user@ubuntu:~$ cut -d' ' -f1 access.log | sort | uniq -c | sort -rn
+      3 10.0.0.1
+      1 10.0.0.3
+      1 10.0.0.2
+user@ubuntu:~$ grep ' 404$' access.log | cut -d' ' -f3
+/login
+/admin
+user@ubuntu:~$ cut -d: -f1,7 /etc/passwd | head -3
+root:/bin/bash
+daemon:/usr/sbin/nologin
+bin:/usr/sbin/nologin
+user@ubuntu:~$ echo hello | tr a-z A-Z
+HELLO</pre>
+<p>첫 번째 조합 <code>cut | sort | uniq -c | sort -rn</code>은 "가장 많이 나온 것 순위"를 뽑는 공식이다. 접속 IP 순위, 많이 쓴 명령 순위 등에 그대로 쓴다. <code>uniq</code>는 <strong>바로 붙어 있는</strong> 중복만 합치기 때문에 반드시 <code>sort</code>를 먼저 한다.</p>
+<div class="q"><div class="qt"><span class="qn">문제 8-1</span><span>리다이렉션</span><span class="lv">난이도 ★★</span></div><p>다음 명령을 차례로 실행한 뒤 <code>cat out.txt</code>의 결과는?</p>
+<pre class="term">$ echo A &gt; out.txt
+$ echo B &gt;&gt; out.txt
+$ echo C &gt; out.txt
+$ echo D &gt;&gt; out.txt</pre></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><pre class="code">C
+D</pre>
+<p>세 번째 <code>&gt;</code>가 파일을 비우고 C를 썼고, 네 번째 <code>&gt;&gt;</code>가 D를 덧붙였다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 8-2</span><span>파이프 조합</span><span class="lv">난이도 ★★★</span></div><p><code>/etc/passwd</code>에서 로그인 셸(7번째 칸)별로 몇 개의 계정이 쓰는지, 많은 순으로 출력하는 명령을 한 줄로 쓰시오.</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><pre class="term">$ cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn
+     22 /usr/sbin/nologin
+      2 /bin/bash
+      1 /bin/sync</pre>
+<p>(숫자는 시스템마다 다르다.) 칸 자르기 → 정렬 → 개수 세기 → 개수 기준 역순 정렬. 8-4의 공식 그대로다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 8-3</span><span>에러 숨기기</span><span class="lv">난이도 ★★</span></div><p>일반 사용자로 <code>find / -name "*.log"</code>를 하면 "Permission denied"가 잔뜩 섞여 나온다. 에러는 버리고 결과는 <code>logs.txt</code>에 저장하는 명령을 쓰시오.</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><pre class="term">$ find / -name "*.log" 2&gt;/dev/null &gt; logs.txt</pre>
+<p><code>2&gt;</code>는 에러 통로(2번)만 따로 보낸다. 순서는 바뀌어도(<code>&gt; logs.txt 2&gt;/dev/null</code>) 같다.</p></details>
+</section>
+<section id="ch9">
+<h2><span class="no">9</span>찾기와 텍스트 처리</h2>
+<p class="lead">find로 파일을, grep으로 내용을 찾는다. sed와 awk는 맛만 보고 가자.</p>
+<h3>9-1. find: 파일 찾기</h3>
+<pre class="code">find  [어디서]  [조건]  [할 일]</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>조건</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-name "*.log"</code></td>
+<td>이름 (대소문자 무시는 <code>-iname</code>)</td>
+</tr>
+<tr>
+<td><code>-type f</code> / <code>-type d</code></td>
+<td>파일 / 디렉터리</td>
+</tr>
+<tr>
+<td><code>-size +100M</code></td>
+<td>100MB보다 큰 (<code>-1k</code>는 1KB 미만)</td>
+</tr>
+<tr>
+<td><code>-mtime -7</code></td>
+<td>7일 이내 수정 (<code>+30</code>은 30일보다 오래)</td>
+</tr>
+<tr>
+<td><code>-user kim</code></td>
+<td>소유자</td>
+</tr>
+<tr>
+<td><code>-perm 644</code> / <code>-perm -4000</code></td>
+<td>권한이 정확히 644 / SetUID가 걸린</td>
+</tr>
+<tr>
+<td><code>-empty</code></td>
+<td>빈 파일·디렉터리</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ find ~ -name "*.txt" -type f
+user@ubuntu:~$ find /var/log -name "*.log" -mtime -1
+root@ubuntu:~# find / -size +500M 2&gt;/dev/null          # 디스크를 잡아먹는 큰 파일
+root@ubuntu:~# find /usr/bin -perm -4000                # SetUID 파일 점검
+/usr/bin/passwd
+/usr/bin/sudo
+/usr/bin/su
+...
+root@ubuntu:~# find /tmp -name "*.tmp" -mtime +7 -delete       # 7일 지난 임시 파일 삭제
+root@ubuntu:~# find /srv -type f -exec chmod 644 {} \;          # 찾은 파일마다 명령 실행</pre>
+<p><code>-exec 명령 {} \;</code>에서 <code>{}</code>는 찾은 파일 이름 자리, <code>\;</code>는 명령의 끝 표시다.</p>
+<h3>9-2. grep: 내용 찾기</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>옵션</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-i</code></td>
+<td>대소문자 무시</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>패턴이 <strong>없는</strong> 줄</td>
+</tr>
+<tr>
+<td><code>-n</code></td>
+<td>줄 번호 표시</td>
+</tr>
+<tr>
+<td><code>-c</code></td>
+<td>맞는 줄 개수</td>
+</tr>
+<tr>
+<td><code>-r</code></td>
+<td>디렉터리 아래 모든 파일</td>
+</tr>
+<tr>
+<td><code>-l</code></td>
+<td>맞는 내용이 있는 파일 이름만</td>
+</tr>
+<tr>
+<td><code>-w</code></td>
+<td>단어 단위로</td>
+</tr>
+<tr>
+<td><code>-E</code></td>
+<td>확장 정규식 (<code>|</code>, <code>+</code>, <code>?</code>, <code>{}</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ grep -n 404 access.log
+2:10.0.0.2 GET /login 404
+4:10.0.0.3 GET /admin 404
+user@ubuntu:~$ grep -c 'GET' access.log
+4
+user@ubuntu:~$ grep -v '^#' /etc/ssh/sshd_config | grep -v '^$' | head -3
+Include /etc/ssh/sshd_config.d/*.conf
+KbdInteractiveAuthentication no
+UsePAM yes
+user@ubuntu:~$ grep -E 'admin|login' access.log
+10.0.0.2 GET /login 404
+10.0.0.1 POST /login 200
+10.0.0.3 GET /admin 404</pre>
+<p>세 번째 명령은 설정 파일에서 <strong>주석(<code>#</code>으로 시작)과 빈 줄을 빼고</strong> 실제 설정만 보는 관용구다. 정말 자주 쓴다.</p>
+<h3>9-3. 정규 표현식 기초</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>기호</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>^</code></td>
+<td>줄의 시작</td>
+<td><code>^root</code></td>
+</tr>
+<tr>
+<td><code>$</code></td>
+<td>줄의 끝</td>
+<td><code>bash$</code></td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>아무 글자 하나</td>
+<td><code>r..t</code></td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>앞 글자 0번 이상</td>
+<td><code>ab*c</code> → ac, abc, abbc</td>
+</tr>
+<tr>
+<td><code>[abc]</code></td>
+<td>괄호 안 하나</td>
+<td><code>[Ss]erver</code></td>
+</tr>
+<tr>
+<td><code>[^0-9]</code></td>
+<td>숫자가 아닌 것</td>
+<td></td>
+</tr>
+<tr>
+<td><code>+</code></td>
+<td>앞 글자 1번 이상 (<code>-E</code>)</td>
+<td><code>[0-9]+</code></td>
+</tr>
+<tr>
+<td><code>|</code></td>
+<td>또는 (<code>-E</code>)</td>
+<td><code>error|fail</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>와일드카드(4장)와 헷갈리지 말자. 와일드카드의 <code>*</code>는 "아무 글자 여러 개"지만, 정규식의 <code>*</code>는 "바로 앞 글자의 반복"이다.</p>
+<h3>9-4. sed와 awk 맛보기</h3>
+<p><code>sed</code>는 줄 단위 편집기다. 주로 <strong>찾아 바꾸기</strong>에 쓴다.</p>
+<pre class="term">user@ubuntu:~$ echo "hello world" | sed 's/world/linux/'
+hello linux
+user@ubuntu:~$ sed -n '2,3p' access.log               # 2~3번째 줄만
+10.0.0.2 GET /login 404
+10.0.0.1 POST /login 200
+user@ubuntu:~$ sed 's/404/NOT_FOUND/g' access.log | head -2
+10.0.0.1 GET /index 200
+10.0.0.2 GET /login NOT_FOUND
+user@ubuntu:~$ sed -i.bak 's/Port 22/Port 2222/' sshd_config     # 원본 수정 + .bak 백업</pre>
+<p><code>awk</code>는 칸(필드)으로 나눠 처리하는 데 강하다. <code>$1</code>, <code>$2</code>는 1번째·2번째 칸, <code>$0</code>은 줄 전체, <code>NR</code>은 줄 번호, <code>NF</code>는 칸 개수다.</p>
+<pre class="term">user@ubuntu:~$ awk '{print $1, $4}' access.log | head -2
+10.0.0.1 200
+10.0.0.2 404
+user@ubuntu:~$ awk '$4 == 404 {print NR": "$3}' access.log
+2: /login
+4: /admin
+user@ubuntu:~$ awk -F: '$3 &gt;= 1000 {print $1}' /etc/passwd
+nobody
+user</pre>
+<p>마지막 명령은 UID가 1000 이상인 계정(사람 계정)을 뽑는다. <code>nobody</code>는 UID가 65534라 같이 나온다.</p>
+<div class="q"><div class="qt"><span class="qn">문제 9-1</span><span>find 조건</span><span class="lv">난이도 ★★</span></div><p>다음 조건으로 파일을 찾는 명령을 쓰시오.</p>
+<ol>
+<li><code>/home</code> 아래에서 이름이 <code>.bak</code>으로 끝나는 파일</li>
+<li><code>/var</code> 아래에서 크기가 100MB를 넘는 파일</li>
+<li><code>/</code> 아래 모든 SetUID 파일 (에러는 숨기기)</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>find /home -type f -name "*.bak"</code></li>
+<li><code>find /var -type f -size +100M</code></li>
+<li><code>find / -perm -4000 2&gt;/dev/null</code></li>
+</ol>
+<p><code>-name</code> 뒤 패턴은 따옴표로 감싸야 한다. 안 감싸면 셸이 현재 디렉터리의 파일 이름으로 <code>*.bak</code>을 먼저 바꿔 버려서 엉뚱하게 찾는다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 9-2</span><span>grep 옵션</span><span class="lv">난이도 ★★</span></div><p><code>app.log</code>에서 다음을 하는 명령을 쓰시오.</p>
+<ol>
+<li><code>error</code>가 들어간 줄을 대소문자 구분 없이, 줄 번호와 함께</li>
+<li><code>DEBUG</code>가 <strong>없는</strong> 줄만</li>
+<li><code>error</code>가 몇 줄인지 개수만</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>grep -in error app.log</code></li>
+<li><code>grep -v DEBUG app.log</code></li>
+<li><code>grep -c error app.log</code></li>
+</ol></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 9-3</span><span>정규식</span><span class="lv">난이도 ★★★</span></div><p>다음 중 <code>grep '^a.*z$'</code>에 걸리는 줄을 모두 고르시오.</p>
+<ol>
+<li><code>az</code>  2. <code>abcz</code>  3. <code>baz</code>  4. <code>a z</code>  5. <code>abz!</code></li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>1, 2, 4.</p>
+<p><code>^a</code>로 시작하고, 아무 글자(<code>.</code>)가 0개 이상(<code>*</code>) 이어지고, <code>z$</code>로 끝나야 한다. 3은 b로 시작해서, 5는 <code>!</code>로 끝나서 빠진다. 4의 빈칸도 "아무 글자"에 포함된다.</p></details>
+</section>
+<section id="ch10">
+<h2><span class="no">10</span>프로세스와 작업 관리</h2>
+<p class="lead">실행 중인 프로그램을 보고, 멈추고, 끝낸다. 서버가 느릴 때 가장 먼저 보는 곳.</p>
+<h3>10-1. 프로세스 보기</h3>
+<p>실행 중인 프로그램 하나하나를 <strong>프로세스</strong>라고 하고, 각각 고유 번호 <strong>PID</strong>가 있다.</p>
+<pre class="term">user@ubuntu:~$ ps
+    PID TTY          TIME CMD
+   2301 pts/0    00:00:00 bash
+   2388 pts/0    00:00:00 ps
+user@ubuntu:~$ ps aux | head -3
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.0  0.3  22044 12988 ?        Ss   15:01   0:01 /sbin/init
+root           2  0.0  0.0      0     0 ?        S    15:01   0:00 [kthreadd]
+user@ubuntu:~$ ps -ef | grep nginx
+user@ubuntu:~$ pstree | head -5</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ps aux</code> / <code>ps -ef</code></td>
+<td>모든 프로세스 (BSD식 / 유닉스식 옵션)</td>
+</tr>
+<tr>
+<td><code>top</code></td>
+<td>실시간 CPU·메모리 순위 (<code>q</code> 종료, <code>P</code> CPU순, <code>M</code> 메모리순, <code>k</code> 종료시키기)</td>
+</tr>
+<tr>
+<td><code>htop</code></td>
+<td>top의 보기 좋은 버전 (설치 필요)</td>
+</tr>
+<tr>
+<td><code>pstree</code></td>
+<td>부모-자식 관계를 나무로</td>
+</tr>
+<tr>
+<td><code>pgrep 이름</code></td>
+<td>이름으로 PID 찾기</td>
+</tr>
+</tbody>
+</table></div>
+<p>PID 1번은 부팅할 때 가장 먼저 실행되어 나머지 모든 프로세스의 조상이 되는 프로세스다. 요즘 배포판에서는 <strong>systemd</strong>다(15장).</p>
+<p><code>STAT</code> 칸: <code>R</code> 실행 중, <code>S</code> 대기(잠듦), <code>T</code> 정지, <code>Z</code> 좀비(끝났는데 부모가 정리하지 않은 프로세스).</p>
+<h3>10-2. 시그널과 kill</h3>
+<p><code>kill</code>은 이름과 달리 프로세스에 <strong>신호(시그널)</strong> 를 보내는 명령이다. 어떤 신호를 보내느냐에 따라 끝내기도, 멈추기도, 설정을 다시 읽게 하기도 한다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>번호</th>
+<th>이름</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>SIGHUP</td>
+<td>설정 다시 읽기 (데몬) / 터미널 끊김</td>
+</tr>
+<tr>
+<td>2</td>
+<td>SIGINT</td>
+<td>인터럽트 = <kbd>Ctrl</kbd>+<kbd>C</kbd></td>
+</tr>
+<tr>
+<td>9</td>
+<td>SIGKILL</td>
+<td><strong>강제</strong> 종료 (무시할 수 없다)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>SIGTERM</td>
+<td>정상 종료 요청 (<strong>kill 기본값</strong>)</td>
+</tr>
+<tr>
+<td>18</td>
+<td>SIGCONT</td>
+<td>멈춘 프로세스 계속</td>
+</tr>
+<tr>
+<td>19</td>
+<td>SIGSTOP</td>
+<td>일시 정지 (무시할 수 없다)</td>
+</tr>
+<tr>
+<td>20</td>
+<td>SIGTSTP</td>
+<td>일시 정지 = <kbd>Ctrl</kbd>+<kbd>Z</kbd></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ sleep 1000 &amp;
+[1] 2450
+user@ubuntu:~$ kill 2450              # 15번 SIGTERM: "정리하고 끝내 주세요"
+[1]+  Terminated              sleep 1000
+user@ubuntu:~$ kill -9 2471           # 응답이 없을 때만 강제로
+user@ubuntu:~$ pkill -f myapp.py      # 이름으로 찾아서 종료
+user@ubuntu:~$ kill -l                # 시그널 목록</pre>
+<p>먼저 15번으로 정상 종료를 요청하고, 끝나지 않을 때만 9번을 쓴다. 9번은 프로그램이 저장·정리할 기회 없이 바로 죽이기 때문에 데이터가 깨질 수 있다.</p>
+<h3>10-3. 포그라운드와 백그라운드</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>명령·키</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>명령 &amp;</code></td>
+<td>백그라운드로 실행 (터미널을 바로 돌려받음)</td>
+</tr>
+<tr>
+<td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td>
+<td>지금 프로그램 일시 정지</td>
+</tr>
+<tr>
+<td><code>jobs</code></td>
+<td>이 터미널의 작업 목록</td>
+</tr>
+<tr>
+<td><code>bg %1</code></td>
+<td>1번 작업을 백그라운드에서 계속</td>
+</tr>
+<tr>
+<td><code>fg %1</code></td>
+<td>1번 작업을 앞으로 가져오기</td>
+</tr>
+<tr>
+<td><code>nohup 명령 &amp;</code></td>
+<td>로그아웃해도 계속 실행</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ sleep 300
+^Z
+[1]+  Stopped                 sleep 300
+user@ubuntu:~$ bg %1
+[1]+ sleep 300 &amp;
+user@ubuntu:~$ jobs
+[1]+  Running                 sleep 300 &amp;
+user@ubuntu:~$ nohup python3 server.py &gt; server.log 2&gt;&amp;1 &amp;</pre>
+<p>터미널을 닫으면 그 터미널에서 실행한 프로그램은 같이 종료된다(SIGHUP를 받기 때문). 계속 돌려야 하면 <code>nohup</code>을 쓰거나, 제대로 하려면 15장의 서비스로 등록한다.</p>
+<h3>10-4. 우선순위 nice</h3>
+<p>nice 값은 -20(가장 높은 우선순위)부터 19(가장 낮은)까지, 기본 0이다. 값이 클수록 다른 프로세스에 CPU를 "양보"한다(nice하다).</p>
+<pre class="term">user@ubuntu:~$ nice -n 10 tar czf backup.tar.gz /home/user    # 낮은 우선순위로 실행
+root@ubuntu:~# renice -n -5 -p 2450                            # 실행 중인 프로세스 조정</pre>
+<p>우선순위를 높이는 것(음수)은 root만 할 수 있다.</p>
+<h3>10-5. 시스템 상태</h3>
+<pre class="term">user@ubuntu:~$ uptime
+ 16:40:12 up  1:39,  2 users,  load average: 0.08, 0.12, 0.10
+user@ubuntu:~$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       1.1Gi       1.6Gi        12Mi       1.3Gi       2.7Gi
+Swap:          1.0Gi          0B       1.0Gi</pre>
+<p>load average 세 숫자는 1분·5분·15분 평균 부하다. CPU 코어 수보다 계속 크면 서버가 버거워하는 것이다. 메모리는 <code>free</code>보다 <code>available</code>을 보는 게 정확하다. 리눅스는 남는 메모리를 캐시(buff/cache)로 쓰다가 필요하면 돌려준다.</p>
+<div class="box exam"><span class="t">프로세스</span><p>시그널 번호(1, 2, 9, 15, 18, 19, 20)와 이름, kill 기본 시그널은 15, nice 범위(-20~19)와 기본값 0, <code>jobs</code> <code>fg</code> <code>bg</code> <code>&amp;</code> <code>nohup</code>, <code>ps</code>의 STAT 값, 좀비 프로세스가 자주 나온다.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 10-1</span><span>시그널</span><span class="lv">난이도 ★★</span></div><ol>
+<li><code>kill 1234</code>는 몇 번 시그널을 보내는가?</li>
+<li>데몬이 재시작 없이 설정 파일을 다시 읽게 할 때 보내는 시그널 번호는?</li>
+<li>어떤 방법으로도 무시하거나 가로챌 수 없는 시그널 두 개는?</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li>15 (SIGTERM)</li>
+<li>1 (SIGHUP)</li>
+<li>9 (SIGKILL)와 19 (SIGSTOP)</li>
+</ol></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 10-2</span><span>작업 제어</span><span class="lv">난이도 ★★</span></div><p><code>python3 crawl.py</code>를 실행했는데 오래 걸린다. 끄지 않고 백그라운드로 보내서 터미널을 다시 쓰고 싶다. 순서대로 무엇을 누르고 치는가?</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p><kbd>Ctrl</kbd>+<kbd>Z</kbd>로 일시 정지 → <code>bg</code>로 백그라운드에서 계속 실행.</p>
+<p>처음부터 <code>python3 crawl.py &amp;</code>로 실행했다면 이 과정이 필요 없다. 로그아웃 후에도 돌아야 하면 처음부터 <code>nohup python3 crawl.py &gt; crawl.log 2&gt;&amp;1 &amp;</code>로 실행한다.</p></details>
+</section>
+<section id="ch11">
+<h2><span class="no">11</span>패키지 관리</h2>
+<p class="lead">프로그램 설치·업데이트·삭제. 데비안 계열은 apt, 레드햇 계열은 dnf.</p>
+<h3>11-1. 패키지와 저장소</h3>
+<p>리눅스에서 프로그램은 <strong>패키지</strong> 단위로 설치한다. 인터넷의 <strong>저장소(repository)</strong> 에서 패키지를 받아 오고, 그 프로그램이 필요로 하는 다른 패키지(<strong>의존성</strong>)도 알아서 같이 설치해 준다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>할 일</th>
+<th>Ubuntu (apt)</th>
+<th>Rocky (dnf)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>패키지 목록 새로고침</td>
+<td><code>apt update</code></td>
+<td>(자동) <code>dnf check-update</code></td>
+</tr>
+<tr>
+<td>설치</td>
+<td><code>apt install nginx</code></td>
+<td><code>dnf install nginx</code></td>
+</tr>
+<tr>
+<td>삭제</td>
+<td><code>apt remove nginx</code></td>
+<td><code>dnf remove nginx</code></td>
+</tr>
+<tr>
+<td>설정까지 삭제</td>
+<td><code>apt purge nginx</code></td>
+<td></td>
+</tr>
+<tr>
+<td>전체 업그레이드</td>
+<td><code>apt upgrade</code></td>
+<td><code>dnf upgrade</code></td>
+</tr>
+<tr>
+<td>검색</td>
+<td><code>apt search nginx</code></td>
+<td><code>dnf search nginx</code></td>
+</tr>
+<tr>
+<td>정보</td>
+<td><code>apt show nginx</code></td>
+<td><code>dnf info nginx</code></td>
+</tr>
+<tr>
+<td>설치된 목록</td>
+<td><code>apt list --installed</code></td>
+<td><code>dnf list installed</code></td>
+</tr>
+<tr>
+<td>안 쓰는 의존성 정리</td>
+<td><code>apt autoremove</code></td>
+<td><code>dnf autoremove</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ sudo apt update
+user@ubuntu:~$ sudo apt install -y tree
+user@ubuntu:~$ tree -L 1 /etc | head -5
+/etc
+├── adduser.conf
+├── alternatives
+├── apparmor.d
+├── apt</pre>
+<p><code>apt update</code>는 "어떤 패키지가 있는지 목록만 새로 받아 오기"이고, 실제로 프로그램을 새 버전으로 바꾸는 건 <code>apt upgrade</code>다. 이름이 비슷해서 많이 헷갈린다.</p>
+<h3>11-2. 패키지 파일을 직접 다루기</h3>
+<p>인터넷 저장소가 아니라 <code>.deb</code>, <code>.rpm</code> 파일을 직접 받아 설치할 때는 저수준 도구를 쓴다. 다만 이 도구들은 의존성을 자동으로 해결하지 않는다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>할 일</th>
+<th>dpkg (.deb)</th>
+<th>rpm (.rpm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>설치</td>
+<td><code>dpkg -i 파일.deb</code></td>
+<td><code>rpm -ivh 파일.rpm</code></td>
+</tr>
+<tr>
+<td>업그레이드</td>
+<td><code>dpkg -i</code></td>
+<td><code>rpm -Uvh 파일.rpm</code></td>
+</tr>
+<tr>
+<td>삭제</td>
+<td><code>dpkg -r 이름</code></td>
+<td><code>rpm -e 이름</code></td>
+</tr>
+<tr>
+<td>설치된 목록</td>
+<td><code>dpkg -l</code></td>
+<td><code>rpm -qa</code></td>
+</tr>
+<tr>
+<td>패키지 정보</td>
+<td><code>dpkg -s 이름</code></td>
+<td><code>rpm -qi 이름</code></td>
+</tr>
+<tr>
+<td>패키지가 설치한 파일</td>
+<td><code>dpkg -L 이름</code></td>
+<td><code>rpm -ql 이름</code></td>
+</tr>
+<tr>
+<td>이 파일은 어느 패키지 것?</td>
+<td><code>dpkg -S /bin/ls</code></td>
+<td><code>rpm -qf /bin/ls</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>요즘은 <code>.deb</code> 파일도 <code>apt install ./파일.deb</code>로 설치하면 의존성까지 해결해 준다.</p>
+<div class="box exam"><span class="t">패키지</span><p>rpm 옵션(<code>-i</code> 설치, <code>-U</code> 업그레이드, <code>-e</code> 삭제, <code>-q</code> 질의, <code>-v</code> 자세히, <code>-h</code> 진행 표시, <code>-qa</code>, <code>-qi</code>, <code>-ql</code>, <code>-qf</code>), yum/dnf와 apt-get/apt 명령, dpkg 옵션이 매회 출제된다. 소스 설치 3단계 <code>./configure</code> → <code>make</code> → <code>make install</code>도 나온다.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 11-1</span><span>명령 고르기</span><span class="lv">난이도 ★</span></div><p>Ubuntu 서버에서 다음 작업을 하는 명령을 쓰시오.</p>
+<ol>
+<li>저장소의 패키지 목록 새로 받기</li>
+<li><code>htop</code> 설치</li>
+<li>설치된 모든 패키지를 최신으로 올리기</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>sudo apt update</code></li>
+<li><code>sudo apt install htop</code></li>
+<li><code>sudo apt upgrade</code></li>
+</ol>
+<p>1번을 안 하고 2번을 하면 오래된 목록을 기준으로 받으려다 "Unable to locate package"나 404 에러가 날 수 있다. 새 서버에서는 늘 <code>update</code>부터.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 11-2</span><span>rpm</span><span class="lv">난이도 ★★</span></div><p>Rocky Linux에서 <code>/usr/bin/ssh</code> 파일이 어떤 패키지에 들어 있는지 알아보는 명령은?</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p><code>rpm -qf /usr/bin/ssh</code> (또는 <code>dnf provides /usr/bin/ssh</code>). 결과로 <code>openssh-clients-...</code> 같은 패키지 이름이 나온다. 데비안 계열은 <code>dpkg -S /usr/bin/ssh</code>.</p></details>
+</section>
+<section id="ch12">
+<h2><span class="no">12</span>압축과 아카이브</h2>
+<p class="lead">여러 파일을 하나로 묶는 것(tar)과 크기를 줄이는 것(gzip)은 다른 일이다.</p>
+<h3>12-1. 묶기와 압축</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>도구</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>여러 파일을 하나로 <strong>묶기</strong></td>
+<td><code>tar</code></td>
+<td><code>backup.tar</code></td>
+</tr>
+<tr>
+<td>하나의 파일을 <strong>압축</strong></td>
+<td><code>gzip</code>, <code>bzip2</code>, <code>xz</code></td>
+<td><code>.gz</code>, <code>.bz2</code>, <code>.xz</code></td>
+</tr>
+<tr>
+<td>둘 다</td>
+<td><code>tar</code> + 옵션</td>
+<td><code>backup.tar.gz</code> (= <code>.tgz</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>윈도우의 zip은 묶기와 압축을 한 번에 하지만, 리눅스 전통 방식은 tar로 묶은 다음 gzip으로 압축한다. tar 옵션 하나로 두 단계를 같이 처리한다.</p>
+<h3>12-2. tar</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>옵션</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c</code></td>
+<td>만들기 (create)</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>풀기 (extract)</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>목록 보기</td>
+</tr>
+<tr>
+<td><code>v</code></td>
+<td>처리하는 파일 이름 보여 주기</td>
+</tr>
+<tr>
+<td><code>f 파일</code></td>
+<td>아카이브 파일 이름 (<strong>옵션 맨 끝에</strong>)</td>
+</tr>
+<tr>
+<td><code>z</code> / <code>j</code> / <code>J</code></td>
+<td>gzip / bzip2 / xz 압축</td>
+</tr>
+<tr>
+<td><code>-C 디렉터리</code></td>
+<td>풀 위치 지정</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ mkdir -p proj/src &amp;&amp; echo "main" &gt; proj/src/main.c &amp;&amp; echo "readme" &gt; proj/README
+user@ubuntu:~$ tar czvf proj.tar.gz proj
+proj/
+proj/src/
+proj/src/main.c
+proj/README
+user@ubuntu:~$ tar tzf proj.tar.gz
+proj/
+proj/src/
+proj/src/main.c
+proj/README
+user@ubuntu:~$ mkdir restore &amp;&amp; tar xzf proj.tar.gz -C restore
+user@ubuntu:~$ ls restore/proj
+README  src</pre>
+<p>외우는 법: <strong>c</strong>reate <strong>z</strong>ip <strong>v</strong>erbose <strong>f</strong>ile = <code>czvf</code>, e<strong>x</strong>tract = <code>xzvf</code>. <code>f</code>는 바로 뒤에 파일 이름이 와야 해서 항상 마지막에 둔다.</p>
+<h3>12-3. 압축 도구 비교</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>도구</th>
+<th>압축</th>
+<th>풀기</th>
+<th>확장자</th>
+<th>tar 옵션</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gzip</td>
+<td><code>gzip 파일</code></td>
+<td><code>gunzip</code>, <code>gzip -d</code></td>
+<td><code>.gz</code></td>
+<td><code>z</code></td>
+<td>빠름, 가장 흔함</td>
+</tr>
+<tr>
+<td>bzip2</td>
+<td><code>bzip2 파일</code></td>
+<td><code>bunzip2</code></td>
+<td><code>.bz2</code></td>
+<td><code>j</code></td>
+<td>gzip보다 잘 줄고 느림</td>
+</tr>
+<tr>
+<td>xz</td>
+<td><code>xz 파일</code></td>
+<td><code>unxz</code></td>
+<td><code>.xz</code></td>
+<td><code>J</code></td>
+<td>가장 잘 줄고 가장 느림</td>
+</tr>
+<tr>
+<td>zip</td>
+<td><code>zip -r a.zip 폴더</code></td>
+<td><code>unzip a.zip</code></td>
+<td><code>.zip</code></td>
+<td>-</td>
+<td>윈도우와 주고받을 때</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>gzip memo.txt</code>를 하면 원본 <code>memo.txt</code>는 사라지고 <code>memo.txt.gz</code>만 남는다. 원본을 남기려면 <code>-k</code> 옵션을 쓴다.</p>
+<div class="box exam"><span class="t">압축 명령</span><p>tar 옵션 조합(<code>cvf</code>, <code>xvf</code>, <code>tvf</code>, <code>z</code>/<code>j</code>/<code>J</code>), 압축 효율 순서(xz &gt; bzip2 &gt; gzip), gzip은 원본을 지운다는 점, <code>compress</code>/<code>uncompress</code>(.Z)도 보기로 나온다.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 12-1</span><span>tar 명령</span><span class="lv">난이도 ★★</span></div><ol>
+<li><code>/etc</code> 디렉터리를 bzip2로 압축한 <code>etc.tar.bz2</code>로 만드는 명령</li>
+<li><code>site.tar.gz</code>를 <code>/var/www</code>에 푸는 명령</li>
+<li><code>logs.tar.xz</code> 안의 파일 목록만 보는 명령</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>tar cjvf etc.tar.bz2 /etc</code></li>
+<li><code>tar xzvf site.tar.gz -C /var/www</code></li>
+<li><code>tar tJvf logs.tar.xz</code></li>
+</ol>
+<p>요즘 GNU tar는 풀 때 압축 종류를 알아서 판단해서 <code>tar xf 파일</code>만 해도 된다. 시험에서는 옵션을 정확히 쓰는 문제가 나오니 <code>z</code>, <code>j</code>, <code>J</code> 구분은 외워 두자.</p></details>
+</section>
+<section id="ch13">
+<h2><span class="no">13</span>디스크와 파일 시스템</h2>
+<p class="lead">디스크를 붙이고, 나누고, 포맷하고, 디렉터리에 연결한다.</p>
+<h3>13-1. 사용량 보기</h3>
+<pre class="term">user@ubuntu:~$ df -h
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        40G   12G   26G  32% /
+/dev/sda1       1.1G  6.1M  1.1G   1% /boot/efi
+tmpfs           1.9G     0  1.9G   0% /dev/shm
+user@ubuntu:~$ du -sh /var/log
+86M	/var/log
+user@ubuntu:~$ du -h --max-depth=1 /var | sort -hr | head -3
+1.6G	/var
+1.1G	/var/lib
+312M	/var/cache</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>질문</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>df -h</code></td>
+<td>디스크(파일 시스템)마다 얼마나 찼나?</td>
+</tr>
+<tr>
+<td><code>du -sh 경로</code></td>
+<td>이 디렉터리가 얼마나 차지하나?</td>
+</tr>
+</tbody>
+</table></div>
+<p>"디스크가 꽉 찼다"는 알림이 오면 <code>df -h</code>로 어느 디스크인지 보고, <code>du</code>로 어느 디렉터리가 큰지 좁혀 간다. 범인은 대부분 로그(<code>/var/log</code>)다.</p>
+<h3>13-2. 장치 이름</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>이름</th>
+<th>장치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/dev/sda</code>, <code>/dev/sdb</code></td>
+<td>첫째·둘째 SATA/SCSI/USB 디스크</td>
+</tr>
+<tr>
+<td><code>/dev/sda1</code>, <code>/dev/sda2</code></td>
+<td>sda의 첫째·둘째 파티션</td>
+</tr>
+<tr>
+<td><code>/dev/nvme0n1</code>, <code>/dev/nvme0n1p1</code></td>
+<td>NVMe SSD와 그 파티션</td>
+</tr>
+<tr>
+<td><code>/dev/vda</code></td>
+<td>가상 머신의 가상 디스크</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">user@ubuntu:~$ lsblk
+NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sda      8:0    0   40G  0 disk
+├─sda1   8:1    0  1.1G  0 part /boot/efi
+└─sda2   8:2    0 38.9G  0 part /
+sdb      8:16   0   10G  0 disk</pre>
+<p><code>sdb</code>는 새로 붙인 빈 디스크다. 파티션도 마운트 지점도 없다.</p>
+<h3>13-3. 새 디스크 붙이기 4단계</h3>
+<p>가상 머신에 10GB 디스크를 하나 추가했다고 해 보자. ① 파티션 → ② 포맷 → ③ 마운트 → ④ 재부팅 후에도 유지.</p>
+<pre class="term">root@ubuntu:~# fdisk /dev/sdb          # ① 파티션 만들기 (n → p → Enter... → w)
+root@ubuntu:~# mkfs.ext4 /dev/sdb1     # ② ext4 파일 시스템으로 포맷
+root@ubuntu:~# mkdir /data
+root@ubuntu:~# mount /dev/sdb1 /data   # ③ /data에 연결
+root@ubuntu:~# df -h /data
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdb1       9.8G   24K  9.3G   1% /data
+root@ubuntu:~# blkid /dev/sdb1
+/dev/sdb1: UUID="3f1c2a9e-7b4d-4f0e-9a51-2c8d6e0b1f77" TYPE="ext4"</pre>
+<p><code>fdisk</code> 안에서 쓰는 키: <code>n</code> 새 파티션, <code>p</code> 목록, <code>d</code> 삭제, <code>t</code> 종류 변경, <code>w</code> 저장 후 종료, <code>q</code> 저장 안 하고 종료. 2TB 넘는 디스크는 <code>gdisk</code>나 <code>parted</code>(GPT 방식)를 쓴다.</p>
+<div class="box warn"><span class="t">포맷 대상을 두 번 확인</span><p><code>mkfs</code>는 그 파티션의 데이터를 전부 지운다. <code>/dev/sdb1</code>을 <code>/dev/sda1</code>로 잘못 쓰면 운영체제가 날아간다. 실행 전에 <code>lsblk</code>로 이름과 크기를 꼭 확인하자.</p></div>
+
+<h3>13-4. /etc/fstab: 부팅할 때 자동 마운트</h3>
+<p><code>mount</code>는 재부팅하면 풀린다. 계속 유지하려면 <code>/etc/fstab</code>에 한 줄 추가한다.</p>
+<pre class="code">UUID=3f1c2a9e-7b4d-4f0e-9a51-2c8d6e0b1f77  /data  ext4  defaults  0  2</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>칸</th>
+<th>값</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>UUID=...</code></td>
+<td>장치 (이름 대신 바뀌지 않는 UUID 권장)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>/data</code></td>
+<td>마운트 지점</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ext4</code></td>
+<td>파일 시스템 종류</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>defaults</code></td>
+<td>마운트 옵션 (<code>ro</code> 읽기 전용, <code>noexec</code> 실행 금지 등)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>0</code></td>
+<td>dump 백업 여부 (0 안 함)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>2</code></td>
+<td>부팅 시 fsck 검사 순서 (루트 1, 나머지 2, 검사 안 함 0)</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">root@ubuntu:~# mount -a        # fstab을 다시 읽어 마운트 (오타 확인용)</pre>
+<div class="box warn"><span class="t">fstab 오타는 부팅을 막는다</span><p>fstab에 틀린 줄이 있으면 다음 부팅 때 긴급 모드로 빠질 수 있다. 고친 뒤 재부팅하기 <strong>전에</strong> <code>mount -a</code>를 해서 에러가 없는지 반드시 확인한다.</p></div>
+
+<h3>13-5. 파일 시스템 종류</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>종류</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ext4</td>
+<td>Ubuntu 기본. 안정적, 저널링 지원</td>
+</tr>
+<tr>
+<td>xfs</td>
+<td>Rocky/RHEL 기본. 큰 파일·대용량에 강함</td>
+</tr>
+<tr>
+<td>btrfs</td>
+<td>스냅샷, 압축 기능</td>
+</tr>
+<tr>
+<td>vfat, exfat</td>
+<td>USB 메모리, 윈도우 호환</td>
+</tr>
+<tr>
+<td>swap</td>
+<td>메모리가 모자랄 때 쓰는 디스크 공간</td>
+</tr>
+<tr>
+<td>tmpfs</td>
+<td>메모리 위의 임시 파일 시스템</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>저널링</strong>은 파일을 쓰기 전에 "이제 이걸 쓸 거다"라는 기록(저널)을 먼저 남겨, 쓰는 도중 전원이 나가도 빠르게 복구하는 기능이다. ext2에는 없고 ext3부터 있다.</p>
+<div class="box exam"><span class="t">디스크</span><p>fstab 6개 필드 순서, <code>mount</code>/<code>umount</code>(언마운트 철자에 n이 없다), <code>mkfs -t ext4</code>, <code>fsck</code>/<code>e2fsck</code>, 파일 시스템별 특징(ext2 저널링 없음, ext3 저널링, ext4 대용량), <code>df</code>·<code>du</code> 옵션, 디스크 쿼터(<code>quota</code>, <code>edquota</code>, <code>repquota</code>), RAID 0·1·5·6 특징과 LVM(PV → VG → LV) 개념이 자주 나온다.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 13-1</span><span>fstab 해석</span><span class="lv">난이도 ★★</span></div><p>다음 fstab 줄에 대해 답하시오.</p>
+<pre class="code">/dev/sdc1  /backup  xfs  defaults,noexec  0  0</pre>
+<ol>
+<li>어디에 마운트되는가?</li>
+<li>이 디스크에 있는 프로그램을 실행할 수 있는가?</li>
+<li>부팅 시 파일 시스템 검사를 하는가?</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>/backup</code></li>
+<li>없다. <code>noexec</code> 옵션 때문에 실행 권한이 있어도 실행이 막힌다. 백업·업로드용 디스크에 해킹 파일이 올라와도 실행되지 않게 하는 보안 설정이다.</li>
+<li>하지 않는다. 6번째 칸이 0이다.</li>
+</ol></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 13-2</span><span>순서 맞추기</span><span class="lv">난이도 ★★</span></div><p>새 디스크 <code>/dev/sdb</code>를 <code>/data</code>에서 쓰기까지의 작업을 순서대로 나열하시오.</p>
+<p>가. <code>mount /dev/sdb1 /data</code>
+나. <code>/etc/fstab</code>에 등록
+다. <code>fdisk /dev/sdb</code>로 파티션 생성
+라. <code>mkfs.ext4 /dev/sdb1</code></p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>다 → 라 → 가 → 나.</p>
+<p>파티션을 나누고, 그 위에 파일 시스템을 만들고(포맷), 디렉터리에 연결하고, 재부팅 후에도 유지되게 등록한다. 집으로 치면 방을 나누고, 바닥을 깔고, 문을 달고, 주소를 등록하는 순서다.</p></details>
+</section>
+<section id="ch14">
+<h2><span class="no">14</span>네트워크 기초 명령</h2>
+<p class="lead">내 서버의 IP를 보고, 연결을 확인하고, 다른 서버에 접속한다.</p>
+<h3>14-1. IP 주소 보기</h3>
+<pre class="term">user@ubuntu:~$ ip addr
+1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 qdisc noqueue state UNKNOWN
+    inet 127.0.0.1/8 scope host lo
+2: enp0s3: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc fq_codel state UP
+    link/ether 08:00:27:3a:5b:7c brd ff:ff:ff:ff:ff:ff
+    inet 192.168.0.10/24 brd 192.168.0.255 scope global dynamic enp0s3
+user@ubuntu:~$ ip route
+default via 192.168.0.1 dev enp0s3 proto dhcp
+192.168.0.0/24 dev enp0s3 proto kernel scope link src 192.168.0.10</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>확인할 것</th>
+<th>위 결과에서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>랜카드 이름</td>
+<td><code>enp0s3</code> (<code>lo</code>는 자기 자신용 가상 장치)</td>
+</tr>
+<tr>
+<td>IP 주소 / 서브넷</td>
+<td><code>192.168.0.10/24</code></td>
+</tr>
+<tr>
+<td>MAC 주소</td>
+<td><code>08:00:27:3a:5b:7c</code></td>
+</tr>
+<tr>
+<td>기본 게이트웨이</td>
+<td><code>192.168.0.1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>예전 명령 <code>ifconfig</code>, <code>route</code>, <code>netstat</code>은 <code>net-tools</code> 패키지에 있고, 요즘은 <code>ip</code>, <code>ss</code>로 바뀌었다. 시험에는 둘 다 나온다.</p>
+<h3>14-2. 연결 확인</h3>
+<pre class="term">user@ubuntu:~$ ping -c 3 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=31.2 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=117 time=30.8 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=117 time=31.0 ms
+user@ubuntu:~$ ping -c 1 google.com
+user@ubuntu:~$ curl -I https://example.com
+HTTP/2 200
+content-type: text/html
+user@ubuntu:~$ ss -tlnp
+State   Recv-Q  Send-Q  Local Address:Port  Peer Address:Port  Process
+LISTEN  0       511           0.0.0.0:80         0.0.0.0:*      users:(("nginx",pid=812,fd=6))
+LISTEN  0       128           0.0.0.0:22         0.0.0.0:*      users:(("sshd",pid=640,fd=3))</pre>
+<p>인터넷이 안 될 때는 순서대로 좁혀 간다.</p>
+<ol>
+<li><code>ping 게이트웨이</code> 실패 → 내 서버 랜 설정이나 선 문제</li>
+<li><code>ping 8.8.8.8</code> 실패 → 공유기·외부 회선 문제</li>
+<li><code>ping google.com</code>만 실패 → <strong>DNS</strong> 문제 (<code>/etc/resolv.conf</code> 확인)</li>
+<li>다 되는데 웹만 안 됨 → 방화벽이나 웹 서버(<code>ss -tlnp</code>로 80 포트가 열려 있는지)</li>
+</ol>
+<p><code>ss -tlnp</code>: <code>t</code> TCP, <code>l</code> 대기(LISTEN) 중인 것만, <code>n</code> 포트를 숫자로, <code>p</code> 프로세스 이름까지.</p>
+<h3>14-3. 주요 설정 파일</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>파일</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/etc/hostname</code></td>
+<td>컴퓨터 이름 (<code>hostnamectl set-hostname web01</code>로 변경)</td>
+</tr>
+<tr>
+<td><code>/etc/hosts</code></td>
+<td>이름 ↔ IP를 직접 적어 두는 곳 (DNS보다 먼저 확인)</td>
+</tr>
+<tr>
+<td><code>/etc/resolv.conf</code></td>
+<td>사용할 DNS 서버 (<code>nameserver 8.8.8.8</code>)</td>
+</tr>
+<tr>
+<td><code>/etc/services</code></td>
+<td>서비스 이름 ↔ 포트 번호 목록</td>
+</tr>
+<tr>
+<td>Ubuntu: <code>/etc/netplan/*.yaml</code></td>
+<td>IP 설정</td>
+</tr>
+<tr>
+<td>Rocky: <code>nmcli</code>, <code>/etc/NetworkManager/</code></td>
+<td>IP 설정</td>
+</tr>
+</tbody>
+</table></div>
+<h3>14-4. 원격 접속과 파일 전송</h3>
+<pre class="term">user@ubuntu:~$ ssh kim@192.168.0.20                     # 원격 로그인
+user@ubuntu:~$ ssh -p 2222 kim@192.168.0.20             # 포트가 22가 아닐 때
+user@ubuntu:~$ scp report.pdf kim@192.168.0.20:/tmp/     # 내 파일 → 원격
+user@ubuntu:~$ scp kim@192.168.0.20:/var/log/app.log .   # 원격 파일 → 여기
+user@ubuntu:~$ ssh-keygen -t ed25519                     # 키 만들기
+user@ubuntu:~$ ssh-copy-id kim@192.168.0.20              # 공개 키 등록 → 비밀번호 없이 접속</pre>
+<p>키 방식은 개인 키(<code>~/.ssh/id_ed25519</code>, 절대 남에게 주지 않는다)와 공개 키(<code>.pub</code>, 서버에 등록)를 짝으로 쓴다. 비밀번호보다 안전해서 실제 서버는 비밀번호 로그인을 끄고 키만 허용하는 경우가 많다. 개인 키 파일의 권한은 반드시 600이어야 한다(7장).</p>
+<h3>14-5. 꼭 알아 둘 포트 번호</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>포트</th>
+<th>서비스</th>
+<th>포트</th>
+<th>서비스</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20, 21</td>
+<td>FTP</td>
+<td>110</td>
+<td>POP3</td>
+</tr>
+<tr>
+<td>22</td>
+<td>SSH</td>
+<td>143</td>
+<td>IMAP</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Telnet</td>
+<td>443</td>
+<td>HTTPS</td>
+</tr>
+<tr>
+<td>25</td>
+<td>SMTP</td>
+<td>3306</td>
+<td>MySQL</td>
+</tr>
+<tr>
+<td>53</td>
+<td>DNS</td>
+<td>3389</td>
+<td>원격 데스크톱</td>
+</tr>
+<tr>
+<td>80</td>
+<td>HTTP</td>
+<td>8080</td>
+<td>웹 (대체)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box exam"><span class="t">네트워크</span><p>포트 번호, <code>ifconfig</code>·<code>ip</code>·<code>netstat</code>·<code>ss</code>·<code>route</code>·<code>ping</code>·<code>traceroute</code>·<code>nslookup</code>·<code>dig</code>·<code>host</code> 명령의 용도, <code>/etc/hosts</code>·<code>/etc/resolv.conf</code>·<code>/etc/services</code> 파일의 역할, IPv4 사설 주소 대역(10.x, 172.16~31.x, 192.168.x), 서브넷 마스크 계산이 나온다. telnet은 암호화가 없어 ssh로 대체되었다는 점도.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 14-1</span><span>문제 좁히기</span><span class="lv">난이도 ★★</span></div><p>서버에서 <code>ping 8.8.8.8</code>은 되는데 <code>ping naver.com</code>은 "Temporary failure in name resolution"이 난다. 무엇이 문제이고, 어떤 파일을 먼저 확인해야 하는가?</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>DNS(이름 → IP 변환) 문제다. 인터넷 연결 자체는 된다(8.8.8.8 응답). <code>/etc/resolv.conf</code>의 <code>nameserver</code> 설정을 확인한다. <code>/etc/hosts</code>에 잘못된 줄이 있는지도 함께 본다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 14-2</span><span>포트 확인</span><span class="lv">난이도 ★★</span></div><p>웹 서버를 설치했는데 브라우저로 접속이 안 된다. 서버에서 80번 포트로 웹 서버가 대기 중인지 확인하는 명령을 쓰시오.</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p><code>ss -tlnp | grep :80</code> (또는 <code>netstat -tlnp | grep :80</code>).</p>
+<p>결과에 nginx나 apache가 <code>0.0.0.0:80</code>으로 LISTEN 중이면 웹 서버는 정상이고, 방화벽(Ubuntu <code>ufw</code>, Rocky <code>firewalld</code>)이나 클라우드 보안 그룹을 확인할 차례다. 아무것도 안 나오면 웹 서버가 안 떠 있는 것이다(15장 <code>systemctl status</code>).</p></details>
+</section>
+<section id="ch15">
+<h2><span class="no">15</span>서비스, 로그, 예약 작업</h2>
+<p class="lead">서버 프로그램을 켜고 끄고, 기록을 보고, 정해진 시간에 일을 시킨다.</p>
+<h3>15-1. systemd와 systemctl</h3>
+<p>요즘 배포판은 부팅과 서비스 관리를 <strong>systemd</strong>가 맡는다(PID 1). 웹 서버, DB, SSH처럼 뒤에서 계속 도는 프로그램을 <strong>서비스(데몬)</strong> 라고 하고, <code>systemctl</code>로 다룬다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>systemctl status nginx</code></td>
+<td>상태 보기</td>
+</tr>
+<tr>
+<td><code>systemctl start nginx</code></td>
+<td>시작</td>
+</tr>
+<tr>
+<td><code>systemctl stop nginx</code></td>
+<td>중지</td>
+</tr>
+<tr>
+<td><code>systemctl restart nginx</code></td>
+<td>재시작</td>
+</tr>
+<tr>
+<td><code>systemctl reload nginx</code></td>
+<td>끊지 않고 설정만 다시 읽기</td>
+</tr>
+<tr>
+<td><code>systemctl enable nginx</code></td>
+<td>부팅할 때 자동 시작</td>
+</tr>
+<tr>
+<td><code>systemctl disable nginx</code></td>
+<td>자동 시작 끄기</td>
+</tr>
+<tr>
+<td><code>systemctl enable --now nginx</code></td>
+<td>자동 시작 등록 + 지금 시작</td>
+</tr>
+<tr>
+<td><code>systemctl list-units --type=service</code></td>
+<td>서비스 목록</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">root@ubuntu:~# systemctl status nginx
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-03 15:02:11 KST; 1h 40min ago
+   Main PID: 812 (nginx)</pre>
+<p><code>Loaded</code> 줄의 <code>enabled</code>는 "부팅 시 자동 시작", <code>Active</code>의 <code>active (running)</code>은 "지금 돌고 있음"이다. 둘은 별개다. <code>start</code>만 하고 <code>enable</code>을 안 하면 재부팅 후 서비스가 안 올라와 있다.</p>
+<h3>15-2. 부팅 단계 (target)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>예전 런레벨</th>
+<th>systemd target</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>poweroff.target</code></td>
+<td>종료</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>rescue.target</code></td>
+<td>단일 사용자(복구) 모드</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>multi-user.target</code></td>
+<td>텍스트 모드, 네트워크 O (서버 기본)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>graphical.target</code></td>
+<td>GUI 모드</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>reboot.target</code></td>
+<td>재부팅</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="term">root@ubuntu:~# systemctl get-default
+multi-user.target
+root@ubuntu:~# systemctl set-default graphical.target</pre>
+<h3>15-3. 로그 보기</h3>
+<pre class="term">root@ubuntu:~# journalctl -u nginx --since "1 hour ago"
+root@ubuntu:~# journalctl -f                        # 실시간
+root@ubuntu:~# journalctl -p err -b                 # 이번 부팅 이후 에러만
+root@ubuntu:~# tail -f /var/log/auth.log            # 로그인·sudo 기록 (Rocky: /var/log/secure)</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>로그 파일</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/var/log/syslog</code> (Rocky: <code>messages</code>)</td>
+<td>시스템 전반</td>
+</tr>
+<tr>
+<td><code>/var/log/auth.log</code> (Rocky: <code>secure</code>)</td>
+<td>로그인, sudo, ssh 인증</td>
+</tr>
+<tr>
+<td><code>/var/log/dmesg</code>, <code>dmesg</code> 명령</td>
+<td>부팅·하드웨어(커널) 메시지</td>
+</tr>
+<tr>
+<td><code>/var/log/nginx/access.log</code></td>
+<td>웹 접속 기록</td>
+</tr>
+<tr>
+<td><code>/var/log/wtmp</code>, <code>btmp</code></td>
+<td>로그인 성공·실패 기록 (<code>last</code>, <code>lastb</code>로 본다)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>auth.log</code>에서 "Failed password"가 수천 줄씩 찍혀 있다면 누군가 비밀번호를 무작위로 대입하고 있다는 뜻이다. 보안 관제의 기본이 이 로그를 읽는 것이다.</p>
+<pre class="term">root@ubuntu:~# grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head -3
+    412 45.135.232.19
+     97 183.81.169.238
+     12 192.168.0.77</pre>
+<p>8장과 9장에서 배운 조합으로 "로그인 실패가 많은 IP 순위"를 뽑았다.</p>
+<h3>15-4. cron: 정해진 시간에 실행</h3>
+<pre class="term">user@ubuntu:~$ crontab -e      # 내 예약 작업 편집
+user@ubuntu:~$ crontab -l      # 목록 보기</pre>
+<pre class="code"># 분  시  일  월  요일   명령
+  0   3   *   *   *     /home/user/backup.sh          # 매일 새벽 3시
+  */10 *  *   *   *     /home/user/check.sh           # 10분마다
+  30  18  *   *   1-5   /home/user/report.sh          # 평일 오후 6시 30분
+  0   0   1   *   *     /home/user/monthly.sh         # 매달 1일 자정</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>칸</th>
+<th>범위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>분</td>
+<td>0~59</td>
+</tr>
+<tr>
+<td>시</td>
+<td>0~23</td>
+</tr>
+<tr>
+<td>일</td>
+<td>1~31</td>
+</tr>
+<tr>
+<td>월</td>
+<td>1~12</td>
+</tr>
+<tr>
+<td>요일</td>
+<td>0~7 (0과 7이 일요일, 1이 월요일)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>*</code>는 "매번", <code>*/10</code>은 "10마다", <code>1-5</code>는 범위, <code>1,15</code>는 목록이다. cron은 환경 변수가 거의 없는 상태로 돌아서, 명령과 파일은 <strong>절대 경로</strong>로 쓰는 게 안전하다. 실행 기록은 <code>/var/log/syslog</code>(Rocky <code>/var/log/cron</code>)에 남는다.</p>
+<div class="box exam"><span class="t">systemd · cron</span><p>런레벨 0~6과 target 대응, <code>systemctl</code> 하위 명령, <code>crontab</code> 필드 순서(분 시 일 월 요일)와 <code>-e</code>·<code>-l</code>·<code>-r</code> 옵션, <code>/etc/crontab</code>, 한 번만 예약하는 <code>at</code>, 로그 파일 위치와 <code>rsyslog</code> 설정 파일 <code>/etc/rsyslog.conf</code>, 로그 순환 <code>logrotate</code>가 나온다.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 15-1</span><span>서비스</span><span class="lv">난이도 ★★</span></div><p>nginx 설정을 고쳤다. 다음을 하는 명령을 쓰시오.</p>
+<ol>
+<li>접속을 끊지 않고 설정만 다시 읽기</li>
+<li>재부팅해도 자동으로 켜지게 하기</li>
+<li>왜 안 켜지는지 최근 로그 보기</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li><code>systemctl reload nginx</code></li>
+<li><code>systemctl enable nginx</code></li>
+<li><code>journalctl -u nginx -n 50</code> (또는 <code>systemctl status nginx</code>의 아래쪽 로그)</li>
+</ol>
+<p>nginx는 설정 파일 문법 검사 명령 <code>nginx -t</code>가 있어서, reload 전에 먼저 돌려 보는 게 안전하다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 15-2</span><span>cron 읽기</span><span class="lv">난이도 ★★</span></div><p>다음 cron 줄은 언제 실행되는가?</p>
+<ol>
+<li><code>0 9 * * 1</code></li>
+<li><code>*/15 * * * *</code></li>
+<li><code>0 2 1,15 * *</code></li>
+<li><code>30 23 * 12 *</code></li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><ol>
+<li>매주 월요일 오전 9시 0분</li>
+<li>15분마다 (0, 15, 30, 45분)</li>
+<li>매달 1일과 15일 새벽 2시</li>
+<li>12월 한 달 동안 매일 밤 11시 30분</li>
+</ol></details>
+</section>
+<section id="ch16">
+<h2><span class="no">16</span>셸 스크립트</h2>
+<p class="lead">매일 치는 명령 묶음을 파일 하나로. 자동화의 시작이다.</p>
+<h3>16-1. 첫 스크립트</h3>
+<pre class="code" data-lang="sh" data-file="hello.sh">#!/bin/bash
+# 첫 줄(셔뱅): 이 파일을 bash로 실행하라는 표시
+echo "안녕하세요, $USER 님"
+echo "오늘은 $(date +%Y-%m-%d) 입니다"</pre>
+<pre class="term">user@ubuntu:~$ chmod +x hello.sh       # 실행 권한 (7장)
+user@ubuntu:~$ ./hello.sh
+안녕하세요, user 님
+오늘은 2026-12-03 입니다</pre>
+<p><code>./</code>를 붙이는 이유: 리눅스는 명령을 <code>PATH</code> 환경 변수에 적힌 디렉터리에서만 찾고, 보안상 현재 디렉터리(<code>.</code>)는 넣지 않는다. 그래서 "여기 있는 hello.sh"라고 경로를 직접 알려 준다.</p>
+<h3>16-2. 변수와 인자</h3>
+<pre class="code" data-lang="sh" data-file="greet.sh">#!/bin/bash
+name="리눅스"            # = 양옆에 빈칸이 있으면 안 된다
+count=3
+echo "$name 공부 ${count}일째"
+
+echo "스크립트 이름: $0"
+echo "첫째 인자: $1, 둘째 인자: $2"
+echo "인자 개수: $#"
+echo "모든 인자: $@"</pre>
+<pre class="term">user@ubuntu:~$ bash greet.sh 사과 바나나
+리눅스 공부 3일째
+스크립트 이름: greet.sh
+첫째 인자: 사과, 둘째 인자: 바나나
+인자 개수: 2
+모든 인자: 사과 바나나</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>특수 변수</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$0</code></td>
+<td>스크립트 이름</td>
+</tr>
+<tr>
+<td><code>$1</code> ~ <code>$9</code></td>
+<td>1~9번째 인자</td>
+</tr>
+<tr>
+<td><code>$#</code></td>
+<td>인자 개수</td>
+</tr>
+<tr>
+<td><code>$@</code></td>
+<td>모든 인자</td>
+</tr>
+<tr>
+<td><code>$?</code></td>
+<td>바로 앞 명령의 종료 코드 (0이면 성공)</td>
+</tr>
+<tr>
+<td><code>$$</code></td>
+<td>지금 셸의 PID</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>name = "리눅스"</code>처럼 빈칸을 넣으면 셸은 <code>name</code>이라는 <strong>명령</strong>에 <code>=</code>와 <code>"리눅스"</code>를 인자로 준 걸로 이해해서 "command not found"가 난다. 처음에 가장 많이 하는 실수다.</p>
+<h3>16-3. 조건문</h3>
+<pre class="code" data-lang="sh" data-file="check.sh">#!/bin/bash
+file=$1
+if [ -z "$file" ]; then
+    echo "사용법: $0 파일이름"
+    exit 1
+fi
+
+if [ -f "$file" ]; then
+    lines=$(wc -l &lt; "$file")
+    echo "$file: ${lines}줄"
+elif [ -d "$file" ]; then
+    echo "$file 은 디렉터리입니다"
+else
+    echo "$file 이 없습니다"
+fi</pre>
+<pre class="term">user@ubuntu:~$ bash check.sh /etc/passwd
+/etc/passwd: 32줄
+user@ubuntu:~$ bash check.sh /tmp
+/tmp 은 디렉터리입니다</pre>
+<p><code>[ ]</code> 안쪽 양옆에도 반드시 빈칸이 있어야 한다. <code>[-f "$file"]</code>는 에러다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>조건</th>
+<th>참일 때</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-f 파일</code> / <code>-d 경로</code> / <code>-e 경로</code></td>
+<td>일반 파일이다 / 디렉터리다 / 존재한다</td>
+</tr>
+<tr>
+<td><code>-r</code> <code>-w</code> <code>-x 파일</code></td>
+<td>읽기·쓰기·실행 권한이 있다</td>
+</tr>
+<tr>
+<td><code>-z "$s"</code> / <code>-n "$s"</code></td>
+<td>문자열이 비었다 / 비어 있지 않다</td>
+</tr>
+<tr>
+<td><code>"$a" = "$b"</code> / <code>!=</code></td>
+<td>문자열이 같다 / 다르다</td>
+</tr>
+<tr>
+<td><code>$a -eq $b</code></td>
+<td>숫자가 같다 (<code>-ne</code> <code>-gt</code> <code>-ge</code> <code>-lt</code> <code>-le</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>숫자 비교에 <code>&gt;</code>를 쓰면 안 된다. <code>[ ]</code> 안의 <code>&gt;</code>는 리다이렉션으로 해석되어 파일이 생긴다. 숫자는 <code>-gt</code>, <code>-lt</code>를 쓴다.</p>
+<h3>16-4. 반복문</h3>
+<pre class="code" data-lang="sh" data-file="loop.sh">#!/bin/bash
+for f in /etc/hostname /etc/hosts /nope; do
+    if [ -e "$f" ]; then echo "있음: $f"; else echo "없음: $f"; fi
+done
+
+for i in {1..3}; do
+    echo "점검 $i회차"
+done
+
+n=1
+while [ $n -le 3 ]; do
+    echo "n=$n"
+    n=$((n + 1))
+done</pre>
+<pre class="term">user@ubuntu:~$ bash loop.sh
+있음: /etc/hostname
+있음: /etc/hosts
+없음: /nope
+점검 1회차
+점검 2회차
+점검 3회차
+n=1
+n=2
+n=3</pre>
+<p>계산은 <code>$(( ))</code> 안에서 한다. <code>n=n+1</code>은 계산이 아니라 문자열 "n+1"이 들어간다.</p>
+<h3>16-5. 실전 예: 디스크 경고 스크립트</h3>
+<pre class="code" data-lang="sh" data-file="disk_alert.sh">#!/bin/bash
+# 루트(/) 사용률이 기준을 넘으면 경고를 남긴다
+LIMIT=80
+usage=$(df / | tail -1 | awk '{print $5}' | tr -d '%')
+
+if [ "$usage" -ge "$LIMIT" ]; then
+    echo "$(date '+%F %T') 경고: / 사용률 ${usage}%" &gt;&gt; /var/tmp/disk_alert.log
+else
+    echo "정상: / 사용률 ${usage}%"
+fi</pre>
+<p><code>df</code> 결과에서 마지막 줄을 꺼내고(tail), 다섯째 칸(사용률)을 뽑고(awk), <code>%</code>를 지운다(tr). 이 스크립트를 15장의 cron에 <code>*/30 * * * *</code>로 등록하면 30분마다 디스크를 감시하는 도구가 된다. 앞 장들에서 배운 것들이 이렇게 한 번에 쓰인다.</p>
+<div class="box exam"><span class="t">셸 스크립트</span><p>셔뱅(<code>#!/bin/bash</code>), 특수 변수(<code>$0</code> <code>$#</code> <code>$?</code> <code>$@</code>), <code>test</code>/<code>[ ]</code> 조건 연산자, <code>for</code>·<code>while</code>·<code>case</code> 문법, 환경 변수(<code>PATH</code>, <code>HOME</code>, <code>PS1</code>)와 <code>export</code>, 설정 파일(<code>/etc/profile</code>, <code>~/.bashrc</code>, <code>~/.bash_profile</code>)의 실행 순서가 나온다.</p></div>
+
+<div class="q"><div class="qt"><span class="qn">문제 16-1</span><span>버그 찾기</span><span class="lv">난이도 ★★</span></div><p>다음 스크립트는 에러가 나거나 의도대로 동작하지 않는다. 틀린 곳 세 군데를 고치시오.</p>
+<pre class="code" data-lang="sh">#!/bin/bash
+total = 0
+for i in 1 2 3; do
+    total=$total+$i
+done
+if [$total -gt 5]; then echo "크다"; fi</pre></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><pre class="code" data-lang="sh">#!/bin/bash
+total=0
+for i in 1 2 3; do
+    total=$((total + i))
+done
+if [ $total -gt 5 ]; then echo "크다"; fi</pre>
+<ol>
+<li><code>total = 0</code> → <code>total=0</code> (대입할 때 <code>=</code> 양옆 빈칸 금지)</li>
+<li><code>total=$total+$i</code> → <code>$((total + i))</code> (그대로 두면 "0+1+2+3"이라는 글자가 된다)</li>
+<li><code>[$total -gt 5]</code> → <code>[ $total -gt 5 ]</code> (대괄호 안쪽 빈칸 필수)</li>
+</ol></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 16-2</span><span>백업 스크립트</span><span class="lv">난이도 ★★★</span></div><p>인자로 받은 디렉터리를 <code>/backup/디렉터리이름_날짜.tar.gz</code>로 압축하는 스크립트를 작성하시오. 인자가 없거나 디렉터리가 아니면 안내 메시지를 내고 종료한다. (날짜 예: <code>20261203</code>)</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><pre class="code" data-lang="sh" data-file="backup.sh">#!/bin/bash
+src=$1
+if [ -z "$src" ] || [ ! -d "$src" ]; then
+    echo "사용법: $0 디렉터리"
+    exit 1
+fi
+
+mkdir -p /backup
+name=$(basename "$src")
+out="/backup/${name}_$(date +%Y%m%d).tar.gz"
+tar czf "$out" -C "$(dirname "$src")" "$name" &amp;&amp; echo "완료: $out"</pre>
+<ul>
+<li><code>[ ! -d ]</code>의 <code>!</code>은 "아니면".</li>
+<li><code>basename /home/user/docs</code>는 <code>docs</code>, <code>dirname</code>은 <code>/home/user</code>.</li>
+<li><code>-C 상위디렉터리 이름</code>으로 묶으면 압축 안의 경로가 <code>/home/user/docs/...</code>가 아니라 <code>docs/...</code>로 깔끔해진다.</li>
+<li><code>&amp;&amp;</code>는 앞 명령이 성공했을 때만 뒤를 실행한다(C의 단축 평가와 같은 원리).</li>
+</ul>
+<p>cron에 <code>0 3 * * * /root/backup.sh /var/www</code>로 등록하면 매일 새벽 웹 폴더 백업이 된다.</p></details>
+</section>
+<section id="ch17">
+<h2><span class="no">17</span>종합 실습과 시험 대비</h2>
+<p class="lead">앞의 내용을 섞은 실습 하나와, 리눅스마스터 2급 스타일 문제.</p>
+<h3>17-1. 실습: 팀 공유 디렉터리 만들기</h3>
+<p><strong>요구사항</strong>: <code>dev</code> 그룹 사람들만 <code>/srv/team</code>에 파일을 만들고 읽을 수 있다. 새 파일은 자동으로 <code>dev</code> 그룹 소유가 되어야 하고, 자기 파일만 지울 수 있어야 한다. 다른 사람은 들어오지도 못한다.</p>
+<pre class="term">root@ubuntu:~# groupadd dev
+root@ubuntu:~# usermod -aG dev kim
+root@ubuntu:~# usermod -aG dev lee
+root@ubuntu:~# mkdir -p /srv/team
+root@ubuntu:~# chown root:dev /srv/team
+root@ubuntu:~# chmod 3770 /srv/team
+root@ubuntu:~# ls -ld /srv/team
+drwxrws--T 2 root dev 4096 Dec  3 17:10 /srv/team</pre>
+<p><code>3770</code>을 풀어 보면:</p>
+<ul>
+<li><code>3</code> = SetGID(2) + Sticky(1): 새 파일이 dev 그룹을 물려받고(<code>s</code>), 자기 파일만 지울 수 있다(<code>T</code>).</li>
+<li><code>770</code>: 소유자와 dev 그룹은 모든 권한, 기타는 아무것도 없음.</li>
+</ul>
+<p>기타 사용자의 x가 없으니 Sticky는 대문자 <code>T</code>로 보인다. 6장(그룹) + 7장(권한) + 특수 권한이 한 번에 쓰인 예다.</p>
+<div class="q"><div class="qt"><span class="qn">문제 17-1</span><span>시험형 ①</span><span class="lv">난이도 ★★</span></div><p>다음 중 <code>chmod 2755 dir</code> 실행 후 <code>ls -ld dir</code>의 권한 표시로 옳은 것은?</p>
+<ol>
+<li><code>drwsr-xr-x</code>  2. <code>drwxr-sr-x</code>  3. <code>drwxr-xr-t</code>  4. <code>drwxr-Sr-x</code></li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>2번. 2000은 SetGID라 <strong>그룹</strong> x 자리에 <code>s</code>가 표시된다. 그룹에 x가 있으니(5 = r-x) 소문자 <code>s</code>. 1번은 SetUID(4755), 3번은 Sticky(1755)다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 17-2</span><span>시험형 ②</span><span class="lv">난이도 ★★</span></div><p>다음 중 시그널과 설명의 연결이 <strong>틀린</strong> 것은?</p>
+<ol>
+<li>SIGHUP(1) — 터미널 연결 끊김, 데몬 설정 다시 읽기</li>
+<li>SIGINT(2) — Ctrl+C</li>
+<li>SIGKILL(9) — 프로세스가 무시할 수 있는 종료 요청</li>
+<li>SIGTERM(15) — kill 명령의 기본 시그널</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>3번. SIGKILL은 프로세스가 <strong>무시하거나 가로챌 수 없는</strong> 강제 종료다. 무시할 수 있는 정상 종료 요청은 SIGTERM(15)이다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 17-3</span><span>시험형 ③</span><span class="lv">난이도 ★★</span></div><p>다음 중 <code>/etc/fstab</code>의 필드 순서로 옳은 것은?</p>
+<ol>
+<li>장치 – 마운트 지점 – 파일 시스템 – 옵션 – dump – fsck</li>
+<li>마운트 지점 – 장치 – 파일 시스템 – 옵션 – fsck – dump</li>
+<li>장치 – 파일 시스템 – 마운트 지점 – 옵션 – dump – fsck</li>
+<li>장치 – 마운트 지점 – 옵션 – 파일 시스템 – fsck – dump</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>1번. "무엇을(장치) 어디에(마운트 지점) 어떤 형식으로(파일 시스템) 어떻게(옵션)" 순서, 그리고 dump(백업)와 fsck(검사) 순으로 기억하자.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 17-4</span><span>시험형 ④</span><span class="lv">난이도 ★★★</span></div><p>umask가 <code>0027</code>인 사용자가 <code>touch a.txt; mkdir b</code>를 실행했다. 두 개의 권한을 숫자로 쓰시오.</p></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p><code>a.txt</code> 640, <code>b</code> 750.</p>
+<p>파일 666에서 027의 비트를 끄면 640(<code>rw-r-----</code>), 디렉터리 777에서 끄면 750(<code>rwxr-x---</code>). 맨 앞 0은 특수 권한 자리로, umask에서는 보통 0이다.</p></details>
+
+<div class="q"><div class="qt"><span class="qn">문제 17-5</span><span>시험형 ⑤</span><span class="lv">난이도 ★★★</span></div><p>다음 명령의 의미로 옳은 것은?</p>
+<pre class="term">$ find /home -user kim -name "*.sh" -exec chmod 700 {} \;</pre>
+<ol>
+<li><code>/home</code>의 모든 <code>.sh</code> 파일 소유자를 kim으로 바꾼다.</li>
+<li><code>/home</code> 아래 kim 소유의 <code>.sh</code> 파일 권한을 <code>rwx------</code>로 바꾼다.</li>
+<li><code>/home</code> 아래 <code>.sh</code> 파일을 kim만 찾을 수 있게 한다.</li>
+<li>kim의 홈 디렉터리 권한을 700으로 바꾼다.</li>
+</ol></div>
+
+<details class="ans"><summary>정답 · 해설 보기</summary><p>2번. <code>-user kim</code>(소유자 조건)과 <code>-name "*.sh"</code>(이름 조건)를 모두 만족하는 파일을 찾아, 각각에 <code>chmod 700</code>을 실행한다.</p></details>
+</section>
+<section id="appx">
+<h2>부록 · 명령어 한눈에 보기</h2>
+<p class="lead">이 교본에 나온 명령을 상황별로 모았다. 인쇄해서 옆에 두고 쓰기 좋다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>상황</th>
+<th>명령</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>지금 어디? / 이동 / 목록</td>
+<td><code>pwd</code> / <code>cd 경로</code> / <code>ls -la</code></td>
+</tr>
+<tr>
+<td>만들기</td>
+<td><code>mkdir -p 경로</code>, <code>touch 파일</code></td>
+</tr>
+<tr>
+<td>복사 / 이동·이름 변경 / 삭제</td>
+<td><code>cp -r</code>, <code>mv</code>, <code>rm -r</code></td>
+</tr>
+<tr>
+<td>내용 보기</td>
+<td><code>cat</code>, <code>less</code>, <code>head -n</code>, <code>tail -f</code></td>
+</tr>
+<tr>
+<td>편집</td>
+<td><code>vi 파일</code> (<code>i</code> 입력, <code>Esc</code>, <code>:wq</code>)</td>
+</tr>
+<tr>
+<td>파일 찾기 / 내용 찾기</td>
+<td><code>find 경로 -name "패턴"</code> / <code>grep -rn 패턴 경로</code></td>
+</tr>
+<tr>
+<td>권한 / 소유자</td>
+<td><code>chmod 755 파일</code>, <code>chown 사용자:그룹 파일</code></td>
+</tr>
+<tr>
+<td>사용자</td>
+<td><code>useradd -m -s /bin/bash 이름</code>, <code>passwd</code>, <code>usermod -aG 그룹 이름</code>, <code>id</code></td>
+</tr>
+<tr>
+<td>관리자로</td>
+<td><code>sudo 명령</code>, <code>sudo -i</code></td>
+</tr>
+<tr>
+<td>프로세스</td>
+<td><code>ps aux</code>, <code>top</code>, <code>kill PID</code>, <code>kill -9 PID</code></td>
+</tr>
+<tr>
+<td>백그라운드</td>
+<td><code>명령 &amp;</code>, <code>jobs</code>, <code>fg</code>, <code>bg</code>, <code>nohup</code></td>
+</tr>
+<tr>
+<td>패키지 (Ubuntu / Rocky)</td>
+<td><code>apt update &amp;&amp; apt install</code> / <code>dnf install</code></td>
+</tr>
+<tr>
+<td>압축 / 풀기</td>
+<td><code>tar czvf a.tar.gz 경로</code> / <code>tar xzvf a.tar.gz -C 경로</code></td>
+</tr>
+<tr>
+<td>디스크</td>
+<td><code>df -h</code>, <code>du -sh</code>, <code>lsblk</code>, <code>mount</code>, <code>/etc/fstab</code></td>
+</tr>
+<tr>
+<td>네트워크</td>
+<td><code>ip addr</code>, <code>ip route</code>, <code>ping -c 3</code>, <code>ss -tlnp</code>, <code>curl -I</code></td>
+</tr>
+<tr>
+<td>원격</td>
+<td><code>ssh 사용자@IP</code>, <code>scp 파일 사용자@IP:경로</code></td>
+</tr>
+<tr>
+<td>서비스</td>
+<td><code>systemctl status/start/stop/restart/enable 이름</code></td>
+</tr>
+<tr>
+<td>로그</td>
+<td><code>journalctl -u 이름</code>, <code>/var/log/syslog</code>, <code>/var/log/auth.log</code></td>
+</tr>
+<tr>
+<td>예약</td>
+<td><code>crontab -e</code> (분 시 일 월 요일 명령)</td>
+</tr>
+<tr>
+<td>리다이렉션·파이프</td>
+<td><code>&gt;</code>, <code>&gt;&gt;</code>, <code>2&gt;/dev/null</code>, <code>|</code></td>
+</tr>
+<tr>
+<td>순위 뽑기 공식</td>
+<td><code>cut … | sort | uniq -c | sort -rn</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>리눅스마스터 2급 체크리스트</h3>
+<ul class="chk">
+<li class="chk">리눅스 역사(토르발스, GNU, GPL)와 라이선스 차이를 안다</li>
+<li class="chk">주요 디렉터리(<code>/etc</code>, <code>/var/log</code>, <code>/dev</code>, <code>/proc</code>, <code>/boot</code>)의 역할을 안다</li>
+<li class="chk">절대·상대 경로와 <code>.</code> <code>..</code> <code>~</code>를 계산할 수 있다</li>
+<li class="chk">하드 링크와 심볼릭 링크를 비교할 수 있다</li>
+<li class="chk">vi의 모드와 주요 명령(<code>dd</code> <code>yy</code> <code>p</code> <code>u</code> <code>:wq</code> <code>:q!</code> <code>:%s</code>)을 안다</li>
+<li class="chk"><code>/etc/passwd</code> 7개 필드와 <code>/etc/shadow</code>, <code>/etc/group</code>의 역할을 안다</li>
+<li class="chk"><code>useradd</code>, <code>usermod</code>, <code>userdel</code>, <code>passwd</code>, <code>chage</code>의 주요 옵션을 안다</li>
+<li class="chk">권한 숫자↔기호 변환과 umask 계산을 할 수 있다</li>
+<li class="chk">SetUID·SetGID·Sticky bit의 숫자, 표시, 용도를 안다</li>
+<li class="chk">리다이렉션(<code>&gt;</code> <code>&gt;&gt;</code> <code>2&gt;</code> <code>2&gt;&amp;1</code>)과 파이프를 쓸 수 있다</li>
+<li class="chk">시그널 번호(1, 2, 9, 15, 18, 19, 20)와 nice 범위를 안다</li>
+<li class="chk"><code>rpm</code>·<code>dpkg</code> 옵션과 <code>dnf</code>·<code>apt</code> 명령을 구분한다</li>
+<li class="chk">tar 옵션 조합과 gzip·bzip2·xz 차이를 안다</li>
+<li class="chk">fstab 6개 필드와 마운트 과정을 설명할 수 있다</li>
+<li class="chk">systemd target과 런레벨 대응, <code>systemctl</code> 명령을 안다</li>
+<li class="chk">crontab 5개 필드를 읽고 쓸 수 있다</li>
+<li class="chk">셸 특수 변수(<code>$0</code> <code>$#</code> <code>$?</code> <code>$@</code>)와 조건식을 안다</li>
+<li class="chk">주요 포트 번호와 네트워크 명령의 용도를 안다</li>
+</ul>
+<p>시험 일정과 출제 기준은 한국정보통신진흥협회(KAIT) 리눅스마스터 공식 사이트(ihd.or.kr)에서 접수 전에 꼭 다시 확인하자.</p>
+</section>
+<footer>리눅스 교본 · 2026년 12월 기준으로 정리. 프로그램 버전이나 시험 규정은 바뀔 수 있으니 공식 사이트에서 다시 확인하세요.</footer>
+</main>
+</div>
+<script>
+(function(){
+  var root = document.documentElement;
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  /* ---- 코드 색칠 ---- */
+  var C_KW = /^(auto|break|case|const|continue|default|do|else|enum|extern|for|goto|if|inline|register|return|sizeof|static|struct|switch|typedef|union|volatile|while|NULL)$/;
+  var C_TY = /^(int|char|float|double|long|short|signed|unsigned|void|bool|size_t|FILE)$/;
+  var C_FN = /^(printf|scanf|scanf_s|puts|putchar|getchar|fgets|fputs|strlen|strcpy|strncpy|strcat|strcmp|malloc|calloc|realloc|free|fopen|fclose|fprintf|fscanf|fgetc|fputc|feof|sprintf|rand|srand|time|abs|sqrt|pow|exit|memset|memcpy|atoi|toupper|tolower|isdigit|isalpha)$/;
+  var C_TOK = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(^[ \t]*#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?[fFuUlL]?\b)|([A-Za-z_]\w*)/gm;
+  function hlC(src){
+    var o = '', last = 0, m; C_TOK.lastIndex = 0;
+    while ((m = C_TOK.exec(src))){
+      o += esc(src.slice(last, m.index));
+      if (m[1]) o += '<span class="t-c">' + esc(m[1]) + '</span>';
+      else if (m[2]) o += '<span class="t-p">' + esc(m[2]) + '</span>';
+      else if (m[3]) o += '<span class="t-s">' + esc(m[3]) + '</span>';
+      else if (m[4]) o += '<span class="t-n">' + m[4] + '</span>';
+      else {
+        var w = m[5];
+        if (C_TY.test(w)) o += '<span class="t-t">' + w + '</span>';
+        else if (C_KW.test(w)) o += '<span class="t-k">' + w + '</span>';
+        else if (C_FN.test(w) && src.charAt(C_TOK.lastIndex) === '(') o += '<span class="t-f">' + w + '</span>';
+        else o += esc(w);
+      }
+      last = C_TOK.lastIndex;
+    }
+    return o + esc(src.slice(last));
+  }
+  var SH_KW = /^(if|then|else|elif|fi|for|in|do|done|while|until|case|esac|function|return|exit|echo|read|local|export|break|continue)$/;
+  var SH_TOK = /(#[^\n]*)|("(?:\\.|[^"\\])*"|'[^']*')|(\$\{?[A-Za-z_0-9#@?*]+\}?|\$\()|(\b\d+\b)|([A-Za-z_][\w-]*)/g;
+  function hlSh(src){
+    var o = '', last = 0, m; SH_TOK.lastIndex = 0;
+    while ((m = SH_TOK.exec(src))){
+      var pre = src.slice(last, m.index);
+      // '#'이 단어 중간이면 주석 아님
+      if (m[1] && m.index > 0 && !/\s/.test(src.charAt(m.index - 1))) { o += esc(pre) + esc(m[1].charAt(0)); last = m.index + 1; SH_TOK.lastIndex = last; continue; }
+      o += esc(pre);
+      if (m[1]) o += '<span class="t-c">' + esc(m[1]) + '</span>';
+      else if (m[2]) o += '<span class="t-s">' + esc(m[2]) + '</span>';
+      else if (m[3]) o += '<span class="t-p">' + esc(m[3]) + '</span>';
+      else if (m[4]) o += '<span class="t-n">' + m[4] + '</span>';
+      else o += SH_KW.test(m[5]) ? '<span class="t-k">' + m[5] + '</span>' : esc(m[5]);
+      last = SH_TOK.lastIndex;
+    }
+    return o + esc(src.slice(last));
+  }
+  function hlTerm(src){
+    return src.split('\n').map(function(line){
+      var ps = line.match(/^(PS [^>]*>) (.*)$/);
+      if (ps) return '<span class="pr">' + esc(ps[1]) + ' </span><span class="cm">' + esc(ps[2]) + '</span>';
+      var m = line.match(/^((?:[\w.@~:\/\-\[\] ]*?)?)([$#]) (.*)$/);
+      if (m && (m[1] === '' || /[@\]]/.test(m[1]) || /[~\/]$/.test(m[1]))) {
+        var cmd = m[3], cmt = '';
+        var ci = cmd.search(/\s#\s/);
+        if (ci > -1) { cmt = cmd.slice(ci); cmd = cmd.slice(0, ci); }
+        return '<span class="pr' + (m[2] === '#' ? ' root' : '') + '">' + esc(m[1] + m[2]) + ' </span><span class="cm">' + esc(cmd) + '</span>' + (cmt ? '<span class="tc">' + esc(cmt) + '</span>' : '');
+      }
+      return esc(line);
+    }).join('\n');
+  }
+  document.querySelectorAll('pre.code, pre.term').forEach(function(pre){
+    var raw = pre.textContent, lang = pre.getAttribute('data-lang');
+    if (lang === 'c') pre.innerHTML = hlC(raw);
+    else if (lang === 'sh') pre.innerHTML = hlSh(raw);
+    else if (pre.classList.contains('term')) pre.innerHTML = hlTerm(raw);
+    var copyText = pre.classList.contains('term')
+      ? raw.split('\n').filter(function(l){ return /^[^\s]*[$#] /.test(l) || /^PS [^>]*> /.test(l); }).map(function(l){ return l.replace(/^PS [^>]*> /, '').replace(/^[^\s]*?[$#] /, '').replace(/\s+#\s.*$/, ''); }).join('\n')
+      : raw;
+    if (!copyText.trim()) return;
+    var b = document.createElement('button');
+    b.className = 'copy'; b.type = 'button'; b.textContent = '복사';
+    b.addEventListener('click', function(){
+      var done = function(){ b.textContent = '복사됨'; setTimeout(function(){ b.textContent = '복사'; }, 1200); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(copyText).then(done, function(){});
+      else { var t = document.createElement('textarea'); t.value = copyText; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch(e){} document.body.removeChild(t); }
+    });
+    pre.appendChild(b);
+  });
+
+  /* ---- 버튼 ---- */
+  var KEY = 'kb-theme-' + (document.body.getAttribute('data-book') || '');
+  try { var st = localStorage.getItem(KEY); if (st) root.setAttribute('data-theme', st); } catch(e){}
+  function on(id, f){ var e = document.getElementById(id); if (e) e.addEventListener('click', f); }
+  on('openAll', function(){ document.querySelectorAll('details.ans').forEach(function(d){ d.open = true; }); });
+  on('closeAll', function(){ document.querySelectorAll('details.ans').forEach(function(d){ d.open = false; }); });
+  on('themeBtn', function(){
+    var cur = root.getAttribute('data-theme');
+    var dark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(KEY, next); } catch(e){}
+  });
+
+  /* ---- 목차 현재 위치 · 진행 바 ---- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a.l'));
+  var secs = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  var prog = document.createElement('div'); prog.className = 'kb-prog'; document.body.appendChild(prog);
+  var ticking = false;
+  function onScroll(){
+    ticking = false;
+    var y = scrollY + 140, idx = 0;
+    secs.forEach(function(s, i){ if (s && s.offsetTop <= y) idx = i; });
+    links.forEach(function(a, i){
+      var was = a.classList.contains('on');
+      a.classList.toggle('on', i === idx);
+      if (i === idx && !was) { var t = document.getElementById('toc'); var r = a.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 40) a.scrollIntoView({block:'nearest'}); }
+    });
+    var h = document.documentElement.scrollHeight - innerHeight;
+    prog.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')';
+  }
+  addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+  addEventListener('resize', onScroll);
+  onScroll();
+})();
+
+</script>
+<script>
+window.__KB__={"toc": "#toc", "groupSel": "b", "linkSel": "a.l", "headSel": "h2", "btnHost": ".toolbar", "btnClass": "", "hasAns": true, "ansSel": "details.ans", "title": "리눅스, 명령어부터 서버 관리까지", "kicker": "리눅스 교본", "sub": "실무 사용법 + 리눅스마스터 2급 포인트"};
+(function(){
+  var C = window.__KB__ || {};
+  var ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>';
+  var toc = document.querySelector(C.toc);
+  if (!toc) return;
+
+  /* 1. 목차에서 단원 목록 만들기 */
+  var groups = [], cur = null;
+  Array.prototype.forEach.call(toc.querySelectorAll(C.groupSel + ',' + C.linkSel), function(el){
+    if (el.matches(C.groupSel)) { cur = {name: el.textContent.trim(), units: []}; groups.push(cur); return; }
+    var id = (el.getAttribute('href') || '').replace(/^#/, '');
+    var t = id && document.getElementById(id);
+    if (!t) return;
+    if (!cur) { cur = {name: '', units: []}; groups.push(cur); }
+    var name = el.textContent.replace(/\s+/g, ' ').trim();
+    var tn = el.querySelector('.tn');
+    if (tn) name = tn.textContent.trim() + '. ' + name.replace(tn.textContent.trim(), '').trim();
+    cur.units.push({id: id, el: t, name: name});
+  });
+  groups = groups.filter(function(g){ return g.units.length; });
+  var units = [];
+  groups.forEach(function(g){ units = units.concat(g.units); });
+  var parts = C.partSel ? Array.prototype.slice.call(document.querySelectorAll(C.partSel)) : [];
+
+  /* 2. 상단 'PDF로 저장' 버튼과 장마다 '이 장만 PDF' 버튼 */
+  var host = document.querySelector(C.btnHost);
+  if (host) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = (C.btnClass || '') + ' kb-pdfbtn';
+    b.innerHTML = ICON + '<span class="kb-lbl">PDF로 저장</span>'; b.setAttribute('aria-label', 'PDF로 저장');
+    b.addEventListener('click', function(){ openModal(); });
+    if (C.btnBefore && host.querySelector(C.btnBefore)) host.insertBefore(b, host.querySelector(C.btnBefore));
+    else host.appendChild(b);
+  }
+  units.forEach(function(u){
+    var h = C.headSel ? u.el.querySelector(C.headSel) : null;
+    if (!h) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'kb-chpdf';
+    b.innerHTML = ICON + '이 장만 PDF';
+    b.addEventListener('click', function(){ openModal([u.id]); });
+    var row = document.createElement('div'); row.className = 'kb-chpdf-row'; row.appendChild(b);
+    h.parentNode.insertBefore(row, h);
+  });
+
+  /* 3. 선택 창 */
+  var m = document.createElement('div');
+  m.className = 'kb-modal'; m.hidden = true;
+  m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'kbT');
+  var list = groups.map(function(g, gi){
+    return '<div class="kb-grp">' + (g.name ? '<label><input type="checkbox" data-g="' + gi + '">' + g.name + '</label>' : '') +
+      g.units.map(function(u){
+        return '<label class="kb-it"><input type="checkbox" value="' + u.id + '" data-gi="' + gi + '" checked><span>' + u.name + '</span></label>';
+      }).join('') + '</div>';
+  }).join('');
+  m.innerHTML =
+    '<div class="kb-back" data-x></div><div class="kb-box">' +
+    '<div class="kb-head"><h2 id="kbT">PDF로 저장할 단원</h2><button type="button" class="kb-x" data-x aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>' +
+    '<div class="kb-tools"><button type="button" class="kb-link" data-all="1">전체 선택</button><button type="button" class="kb-link" data-all="0">전체 해제</button>' +
+    (C.hasAns ? '<label class="kb-sw"><input type="checkbox" class="kb-swi" id="kbAns" checked> 정답·해설 함께 넣기</label>' : '') + '</div>' +
+    '<div class="kb-list">' + list + '</div>' +
+    '<div class="kb-foot"><p class="hint kb-hint">인쇄 창에서 <b>대상: PDF로 저장</b>, 용지 <b>A4</b>를 고르세요. 단원마다 새 페이지에서 시작합니다.</p>' +
+    '<button type="button" class="kb-go"><span class="kb-count"></span>개 단원 PDF로 저장</button></div></div>';
+  document.body.appendChild(m);
+  var boxes = Array.prototype.slice.call(m.querySelectorAll('input[value]'));
+  var gboxes = Array.prototype.slice.call(m.querySelectorAll('input[data-g]'));
+  var go = m.querySelector('.kb-go'), cnt = m.querySelector('.kb-count');
+  function sync(){
+    var n = boxes.filter(function(x){ return x.checked; }).length;
+    cnt.textContent = n; go.disabled = !n;
+    gboxes.forEach(function(g){
+      var mine = boxes.filter(function(x){ return x.dataset.gi === g.dataset.g; });
+      var on = mine.filter(function(x){ return x.checked; }).length;
+      g.checked = on === mine.length; g.indeterminate = on > 0 && on < mine.length;
+    });
+  }
+  m.addEventListener('change', function(e){
+    var t = e.target;
+    if (t.dataset.g !== undefined) boxes.forEach(function(x){ if (x.dataset.gi === t.dataset.g) x.checked = t.checked; });
+    sync();
+  });
+  m.addEventListener('click', function(e){
+    if (e.target.closest('[data-x]')) closeModal();
+    var a = e.target.closest('[data-all]');
+    if (a) { boxes.forEach(function(x){ x.checked = a.dataset.all === '1'; }); sync(); }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !m.hidden) closeModal(); });
+  var lastFocus = null;
+  function openModal(only){
+    lastFocus = document.activeElement;
+    boxes.forEach(function(x){ x.checked = only ? only.indexOf(x.value) > -1 : true; });
+    sync(); m.hidden = false; go.focus();
+  }
+  function closeModal(){ m.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+
+  /* 4. 인쇄 */
+  var saved = null;
+  go.addEventListener('click', function(){
+    var pick = {};
+    boxes.forEach(function(x){ if (x.checked) pick[x.value] = 1; });
+    closeModal();
+    prepare(pick, !C.hasAns || m.querySelector('#kbAns').checked);
+    setTimeout(function(){ window.print(); }, 60);
+  });
+  function prepare(pick, withAns){
+    var root = document.documentElement;
+    saved = {theme: root.getAttribute('data-theme'), open: []};
+    root.setAttribute('data-theme', 'light');
+    var first = true, picked = [];
+    function brk(el){ if (first) { first = false; el.classList.remove('kb-brk'); } else el.classList.add('kb-brk'); }
+    // 파트 표지는 그 파트에 고른 단원이 있을 때만
+    var partOf = new Map();
+    parts.forEach(function(p){
+      var mine = units.filter(function(u){
+        if (p.contains(u.el)) return true;
+        if (C.partSibling) { // 파트 표지 뒤에 이어지는 단원들
+          for (var n = p.nextElementSibling; n && !n.matches(C.partSel); n = n.nextElementSibling) if (n === u.el) return true;
+        }
+        return false;
+      });
+      partOf.set(p, mine);
+    });
+    var order = Array.prototype.slice.call(document.querySelectorAll(C.partSel ? C.partSel + ',' + units.map(function(u){ return '#' + CSS.escape(u.id); }).join(',') : units.map(function(u){ return '#' + CSS.escape(u.id); }).join(',')));
+    var pending = false;
+    order.forEach(function(el){
+      if (partOf.has(el)) {
+        var any = partOf.get(el).some(function(u){ return pick[u.id]; });
+        el.classList.toggle('kb-off', !any);
+        var head = C.partHead ? el.querySelector(C.partHead) : el;
+        if (any && head) { brk(head); pending = true; }
+        return;
+      }
+      var u = units.filter(function(x){ return x.el === el; })[0];
+      var on = !!pick[u.id];
+      el.classList.toggle('kb-off', !on);
+      if (on) {
+        picked.push(u.name);
+        if (pending && C.keepWithPart) { el.classList.remove('kb-brk'); first = false; } else brk(el);
+        pending = false;
+      }
+    });
+    (C.hide || []).forEach(function(s){ document.querySelectorAll(s).forEach(function(e){ e.classList.add('kb-off', 'kb-tmp'); }); });
+    document.body.classList.toggle('kb-noans', !withAns);
+    if (withAns) document.querySelectorAll(C.ansSel || 'details').forEach(function(d){ if (!d.open) { saved.open.push(d); d.open = true; } });
+    var cv = document.getElementById('kbCover');
+    if (!cv) { cv = document.createElement('section'); cv.id = 'kbCover'; document.body.insertBefore(cv, document.body.firstChild); }
+    cv.innerHTML = '<p class="k1">' + (C.kicker || '교본') + '</p><h1>' + (C.title || document.title) + '</h1>' +
+      (C.sub ? '<p class="k2">' + C.sub + '</p>' : '') +
+      '<ol>' + picked.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ol>' +
+      '<p class="k3">' + (withAns ? '정답·해설 포함' : '정답·해설 제외') + ' · ' + new Date().toLocaleDateString('ko-KR') + ' 저장</p>';
+  }
+  function restore(){
+    if (!saved) return;
+    var root = document.documentElement;
+    if (saved.theme) root.setAttribute('data-theme', saved.theme); else root.removeAttribute('data-theme');
+    saved.open.forEach(function(d){ d.open = false; });
+    document.querySelectorAll('.kb-off,.kb-brk').forEach(function(e){ e.classList.remove('kb-off', 'kb-brk', 'kb-tmp'); });
+    document.body.classList.remove('kb-noans');
+    saved = null;
+  }
+  window.addEventListener('beforeprint', function(){
+    if (saved) return;
+    var all = {}; units.forEach(function(u){ all[u.id] = 1; });
+    prepare(all, true);
+  });
+  window.addEventListener('afterprint', restore);
+  window.__kbPrepare = prepare; window.__kbRestore = restore;
+})();
+
+</script>
+</body>
+</html>
