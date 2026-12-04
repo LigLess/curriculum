@@ -246,6 +246,7 @@ h1,h2,h3{text-wrap:balance}
 (function(){
   'use strict';
   var SOURCE = 'byeong.html';         // 과정 데이터를 가져오는 원본 페이지 (자동 동기화)
+  var EXTRA = 'byeong-pdf-extra.json'; // 이 페이지 전용 과정
   var MENTOR = '김병로 멘토';
   var COURSES = [], DEPTS = [], TEL = '';
   var dept = '전체', q = '', sel = {}, pvIds = [];
@@ -277,6 +278,14 @@ h1,h2,h3{text-wrap:balance}
       COURSES = grab(src, 'var COURSES = ') || [];
       try { DEPTS = grab(src, 'var DEPTS = ') || []; } catch(e){ DEPTS = []; }
       var m = src.match(/var MAIN_TEL\s*=\s*"([^"]+)"/); TEL = m ? m[1] : '';
+      // 이 페이지에만 보이는 과정 (랜딩페이지에는 없음)
+      return fetch(EXTRA + '?v=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+    }).then(function(extra){
+      (extra || []).forEach(function(c){
+        var at = -1;
+        COURSES.forEach(function(x, i){ if(x.dept === c.dept) at = i; });
+        if(at < 0) COURSES.push(c); else COURSES.splice(at + 1, 0, c);
+      });
       $('load').classList.remove('on');
       drawTabs(); draw();
     }).catch(function(){
