@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>커리큘럼 PDF · 김병로 멘토</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#ffffff; --soft:#f6f7f9; --line:#e6e8ec; --line2:#d5d9df;
+  --ink:#121417; --ink2:#41464f; --ink3:#7a808a;
+  --acc:#4f8a10; --acc2:#eaf3df; --dark:#121417;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg)}
+body{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1760px;margin:0 auto;padding:0 32px}
+@media(max-width:700px){.wrap{padding:0 16px}}
+
+/* top */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.3px}
+.logo i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--acc);color:#fff;font-size:12px}
+.logo span{font-weight:500;color:var(--ink3);font-size:14px;margin-left:4px}
+.top .me{margin-left:auto;font-size:13px;color:var(--ink3)}
+.top .me b{color:var(--ink);font-weight:700}
+
+/* head */
+.head{padding-top:34px;padding-bottom:18px}
+.head h1{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.8px;line-height:1.25}
+.head p{color:var(--ink2);margin-top:6px}
+
+/* toolbar */
+.tools{position:sticky;top:62px;z-index:15;background:var(--bg);padding:12px 0 14px;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.row+.row{margin-top:10px}
+.search{flex:1 1 260px;max-width:420px;height:40px;border:1px solid var(--line2);border-radius:10px;padding:0 14px;font:inherit;outline:none}
+.search:focus{border-color:var(--ink)}
+.chip{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:#fff;color:var(--ink2);font-size:13.5px;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,border-color .15s}
+.chip small{color:var(--ink3);font-size:12px}
+.chip[aria-pressed="true"]{background:var(--dark);border-color:var(--dark);color:#fff}
+.chip[aria-pressed="true"] small{color:#c9ccd2}
+.opt{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:10px;background:var(--soft);font-size:13.5px;color:var(--ink2);cursor:pointer;user-select:none}
+.opt input{accent-color:var(--acc);width:16px;height:16px}
+.sp{flex:1}
+.btn{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--ink);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri[disabled]{background:#b9c7a8;border-color:#b9c7a8;cursor:not-allowed}
+.btn svg{width:16px;height:16px}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:22px 0 60px}
+.card{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .2s,transform .2s}
+.card:hover{border-color:var(--line2);box-shadow:0 10px 30px -18px rgba(18,20,23,.35);transform:translateY(-2px)}
+.card.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.cv{aspect-ratio:16/9;background:var(--soft);overflow:hidden;position:relative}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.cv .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px;background:linear-gradient(135deg,#eaf3df,#f6f7f9);font-weight:700;color:var(--acc);font-size:15px}
+.ck{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.95);border:1px solid var(--line2);display:grid;place-items:center;cursor:pointer}
+.ck input{appearance:none;width:100%;height:100%;margin:0;cursor:pointer;border-radius:7px}
+.ck input:checked{background:var(--acc)}
+.ck svg{position:absolute;width:14px;height:14px;color:#fff;pointer-events:none;opacity:0}
+.ck input:checked+svg{opacity:1}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.dept{font-size:12px;color:var(--ink3);display:flex;gap:6px;align-items:center}
+.dept b{font-weight:600;color:var(--acc)}
+.cb h3{font-size:15.5px;line-height:1.4;letter-spacing:-.3px}
+.meta{font-size:12.5px;color:var(--ink3)}
+.cf{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px}
+.cf .pr{font-weight:800;font-size:15px;margin-right:auto}
+.cf .pr small{display:block;font-weight:500;font-size:11px;color:var(--ink3)}
+.cf .btn{height:34px;padding:0 12px;font-size:13px}
+.empty{padding:60px 0;text-align:center;color:var(--ink3)}
+
+/* preview modal */
+.pv{position:fixed;inset:0;z-index:50;background:rgba(18,20,23,.55);display:none}
+.pv.on{display:flex;flex-direction:column}
+.pv-bar{display:flex;align-items:center;gap:10px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line)}
+.pv-bar b{font-size:15px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-body{flex:1;overflow:auto;padding:28px 16px 60px}
+.pv-body .sheet{width:min(210mm,100%);margin:0 auto 24px;background:#fff;box-shadow:0 20px 50px -20px rgba(0,0,0,.45);padding:16mm 15mm}
+
+/* loader */
+.load{position:fixed;inset:0;z-index:60;background:rgba(255,255,255,.85);display:none;place-items:center;font-weight:600;color:var(--ink2)}
+.load.on{display:grid}
+.load i{display:block;width:34px;height:34px;margin:0 auto 12px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ===== document (preview + print) ===== */
+.doc{color:#16181c;font-size:10.5pt;line-height:1.65}
+.doc .d-top{display:flex;justify-content:space-between;align-items:center;font-size:8.5pt;color:#7a808a;padding-bottom:8px;border-bottom:1.5px solid #16181c;margin-bottom:14px}
+.doc .d-top b{color:#16181c;font-weight:800;letter-spacing:-.2px}
+.doc .d-hero{display:grid;grid-template-columns:1fr 46%;gap:16px;align-items:start}
+.doc .d-hero.nocv{grid-template-columns:1fr}
+.doc .d-cv{width:100%;border-radius:8px;display:block}
+.doc .d-dept{font-size:9pt;color:#4f8a10;font-weight:700}
+.doc h1{font-size:19pt;line-height:1.28;letter-spacing:-.6px;margin:4px 0 8px}
+.doc .d-hook{color:#41464f;font-size:10.5pt}
+.doc .d-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:14px 0 10px;border:1px solid #e1e4e8;border-radius:8px;overflow:hidden}
+.doc .d-facts div{padding:8px 10px;border-right:1px solid #e1e4e8}
+.doc .d-facts div:last-child{border-right:0}
+.doc .d-facts span{display:block;font-size:8pt;color:#7a808a}
+.doc .d-facts b{font-size:9.5pt;font-weight:700;line-height:1.4}
+.doc .d-price{display:flex;align-items:center;gap:14px;background:#f6f7f9;border-radius:8px;padding:10px 14px;margin-bottom:6px}
+.doc .d-price span{font-size:8.5pt;color:#7a808a;display:block}
+.doc .d-price b{font-size:15pt;letter-spacing:-.4px}
+.doc .d-price em{font-style:normal;font-size:8.5pt;color:#41464f;display:block}
+.doc .d-price p{font-size:8.5pt;color:#7a808a;margin-left:auto;max-width:58%}
+.doc .d-items{width:100%;border-collapse:collapse;font-size:9pt;margin:4px 0 6px}
+.doc .d-items td{padding:4px 2px;border-bottom:1px solid #eceef1}
+.doc .d-items td:last-child{text-align:right;white-space:nowrap}
+.doc .d-items .sum td{font-weight:700;border-bottom:0}
+.doc .d-perk{font-size:9.5pt;color:#2f5a07;background:#eaf3df;border-radius:8px;padding:8px 12px;margin-bottom:6px}
+.doc .d-sec{margin-top:16px}
+.doc .d-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
+.doc .d-step{border:1px solid #e1e4e8;border-radius:8px;padding:8px 10px;break-inside:avoid}
+.doc .d-step small{font-size:8pt;color:#4f8a10;font-weight:700}
+.doc .d-step b{display:block;font-size:9.5pt;line-height:1.35;margin:2px 0 3px}
+.doc .d-step p{font-size:8.5pt;color:#41464f;line-height:1.5}
+.doc .d-tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.doc .d-tg span{font-size:8.5pt;padding:2px 9px;border-radius:999px;background:#f1f3f5;color:#41464f}
+.doc .d-lbl{font-size:8.5pt;font-weight:800;letter-spacing:.4px;color:#7a808a;text-transform:uppercase}
+.doc .d-body h2{font-size:13.5pt;letter-spacing:-.4px;margin:18px 0 6px;padding-top:10px;border-top:1px solid #e1e4e8;break-after:avoid}
+.doc .d-body h3{font-size:11pt;margin:12px 0 4px;break-after:avoid}
+.doc .d-body h4{font-size:10pt;margin:10px 0 3px;color:#41464f;break-after:avoid}
+.doc .d-body p{margin:4px 0}
+.doc .d-body ul{padding-left:18px;margin:4px 0 6px}
+.doc .d-body li{margin:2px 0}
+.doc .d-body blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid #4f8a10;background:#f7faf3;font-weight:600}
+.doc .d-body blockquote ul{font-weight:500}
+.doc .d-body figure{margin:8px 0;text-align:center;break-inside:avoid}
+.doc .d-body figure img{max-width:100%;max-height:115mm;object-fit:contain;border-radius:6px;border:1px solid #eceef1}
+.doc .d-body hr{border:0;margin:0}
+.doc .d-body table{width:100%;border-collapse:collapse;font-size:9pt;margin:8px 0;break-inside:auto}
+.doc .d-body td{border:1px solid #e1e4e8;padding:5px 7px;vertical-align:top}
+.doc .d-body tr:first-child td{background:#f6f7f9;font-weight:700}
+.doc .d-body tr{break-inside:avoid}
+.doc .dx h2{font-size:13.5pt;margin:16px 0 6px;padding-top:10px;border-top:1px solid #e1e4e8}
+.doc .dx ul{padding-left:18px}
+.doc .dx table{width:100%;border-collapse:collapse;font-size:9pt}
+.doc .dx th,.doc .dx td{border-bottom:1px solid #eceef1;padding:5px 4px;text-align:left;vertical-align:top}
+.doc .dx th{width:34%}
+.doc .d-foot{margin-top:18px;padding-top:8px;border-top:1px solid #e1e4e8;font-size:8.5pt;color:#7a808a;display:flex;justify-content:space-between}
+.doc + .doc{margin-top:0}
+
+#printRoot{display:none}
+@page{size:A4;margin:12mm 12mm 13mm}
+@media print{
+  html,body{background:#fff}
+  body > *:not(#printRoot){display:none !important}
+  #printRoot{display:block}
+  #printRoot .doc{break-before:page}
+  #printRoot .doc:first-child{break-before:auto}
+  .doc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo"><i>AI</i>AI캠퍼스<span>커리큘럼 PDF</span></div>
+    <div class="me"><b>김병로 멘토</b> 전용 · 상담용</div>
+  </div>
+</header>
+
+<div class="wrap head">
+  <h1>상담 나갈 과정을 골라 PDF로 저장하세요</h1>
+  <p>과정 카드의 <b>PDF</b>를 누르면 그 과정만, 체크한 뒤 위쪽 버튼을 누르면 여러 과정을 한 파일로 저장합니다. 인쇄 창에서 대상을 <b>PDF로 저장</b>으로 고르면 됩니다.</p>
+</div>
+
+<div class="tools">
+  <div class="wrap">
+    <div class="row">
+      <input class="search" id="q" type="search" placeholder="과정명 · 강사 · 도구 검색">
+      <label class="opt"><input type="checkbox" id="oPrice" checked>수강료 포함</label>
+      <label class="opt"><input type="checkbox" id="oTeacher" checked>강사 소개 포함</label>
+      <label class="opt"><input type="checkbox" id="oImg" checked>사진 포함</label>
+      <span class="sp"></span>
+      <button class="btn" id="bClear" type="button">선택 해제</button>
+      <button class="btn pri" id="bMulti" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+        선택한 과정 PDF <span id="nSel">0</span>
+      </button>
+    </div>
+    <div class="row" id="chips"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>조건에 맞는 과정이 없습니다.</div>
+</main>
+
+<div class="pv" id="pv" role="dialog" aria-modal="true">
+  <div class="pv-bar">
+    <b id="pvTitle">미리보기</b>
+    <button class="btn" id="pvClose" type="button">닫기</button>
+    <button class="btn pri" id="pvPrint" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+      PDF 저장
+    </button>
+  </div>
+  <div class="pv-body" id="pvBody"></div>
+</div>
+
+<div class="load" id="load"><div><i></i><span id="loadMsg">과정 정보를 불러오는 중…</span></div></div>
+<div id="printRoot"></div>
+
+<script>
+(function(){
+  'use strict';
+  var SOURCE = 'byeong.html';         // 과정 데이터를 가져오는 원본 페이지 (자동 동기화)
+  var MENTOR = '김병로 멘토';
+  var COURSES = [], DEPTS = [], TEL = '';
+  var dept = '전체', q = '', sel = {};
+  var pvIds = [];
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var EMO = /[\p{Extended_Pictographic}️‍⃣]/gu;
+  function clean(h){ return String(h || '').replace(/(\d)️?⃣/g, '$1.').replace(EMO, '').replace(/^((?:<[^>]+>)*)\s+/, '$1').trim(); }
+  function txt(h){ return String(h || '').replace(/<[^>]+>/g, '').trim(); }
+
+  function grab(src, key){
+    var i = src.indexOf(key); if(i < 0) return null;
+    i += key.length;
+    var depth = 0, inS = false, q2 = '', j = i;
+    for(; j < src.length; j++){
+      var ch = src[j];
+      if(inS){ if(ch === '\\'){ j++; continue; } if(ch === q2) inS = false; continue; }
+      if(ch === '"' || ch === "'"){ inS = true; q2 = ch; continue; }
+      if(ch === '[' || ch === '{') depth++;
+      else if(ch === ']' || ch === '}'){ depth--; if(depth === 0){ j++; break; } }
+    }
+    return JSON.parse(src.slice(i, j));
+  }
+
+  function load(){
+    $('load').classList.add('on');
+    fetch(SOURCE + '?v=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(src){
+      COURSES = grab(src, 'var COURSES = ') || [];
+      try { DEPTS = grab(src, 'var DEPTS = ') || []; } catch(e){ DEPTS = []; }
+      var m = src.match(/var MAIN_TEL\s*=\s*"([^"]+)"/); TEL = m ? m[1] : '';
+      COURSES.sort(function(a, b){ return (a.cat === '국비' ? 0 : 1) - (b.cat === '국비' ? 0 : 1); });
+      $('load').classList.remove('on');
+      drawChips(); draw();
+    }).catch(function(){
+      $('loadMsg').textContent = '과정 정보를 불러오지 못했습니다. 새로고침해 주세요.';
+    });
+  }
+
+  // ---------- list ----------
+  function drawChips(){
+    var order = ['전체'].concat(DEPTS.length ? DEPTS.map(function(d){ return d[0]; }) : []);
+    COURSES.forEach(function(c){ if(order.indexOf(c.dept) < 0) order.push(c.dept); });
+    order = order.filter(function(d){ return d === '전체' || COURSES.some(function(c){ return c.dept === d; }); });
+    $('chips').innerHTML = order.map(function(d){
+      var n = d === '전체' ? COURSES.length : COURSES.filter(function(c){ return c.dept === d; }).length;
+      return '<button class="chip" type="button" data-d="' + esc(d) + '" aria-pressed="' + (dept === d) + '">' + esc(d === '전체' ? '전체 과정' : d) + ' <small>' + n + '</small></button>';
+    }).join('');
+  }
+  function match(c){
+    if(dept !== '전체' && c.dept !== dept) return false;
+    if(!q) return true;
+    var hay = (c.title + ' ' + (c.hook || '') + ' ' + (c.tools || []).join(' ') + ' ' + JSON.stringify(c.body || []).slice(0, 20000)).toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }
+  function factLine(c){ return (c.facts || []).slice(0, 2).map(function(f){ return f[1]; }).join(' · '); }
+  function draw(){
+    var list = COURSES.filter(match);
+    $('empty').hidden = list.length > 0;
+    $('grid').innerHTML = list.map(function(c){
+      var cv = c.cover ? '<img src="' + esc(c.cover) + '" alt="" loading="lazy">' : '<div class="ph">' + esc(c.short || c.title) + '</div>';
+      return '<article class="card' + (sel[c.id] ? ' sel' : '') + '" data-id="' + esc(c.id) + '">'
+        + '<div class="cv">' + cv + '<label class="ck" title="여러 과정 묶어서 저장"><input type="checkbox" data-ck="' + esc(c.id) + '"' + (sel[c.id] ? ' checked' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></label></div>'
+        + '<div class="cb"><div class="dept"><b>' + esc(c.cat === '국비' ? '국비' : '일반') + '</b>' + esc(c.dept) + '</div>'
+        + '<h3>' + esc(c.title) + '</h3><div class="meta">' + esc(factLine(c)) + '</div>'
+        + '<div class="cf"><div class="pr"><small>' + esc(c.priceLabel || '') + '</small>' + esc(c.price || '') + '</div>'
+        + '<button class="btn" type="button" data-pv="' + esc(c.id) + '">미리보기</button>'
+        + '<button class="btn pri" type="button" data-pdf="' + esc(c.id) + '">PDF</button></div></div></article>';
+    }).join('');
+    syncSel();
+  }
+  function syncSel(){
+    var n = Object.keys(sel).filter(function(k){ return sel[k]; }).length;
+    $('nSel').textContent = n; $('bMulti').disabled = n === 0;
+  }
+
+  // ---------- document ----------
+  function isTeacherHead(t){ return /강사\s*소개|Instructor|인터뷰/i.test(t); }
+  function bodyHTML(B, opt){
+    var h = '', i = 0, skip = false;
+    while(i < B.length){
+      var b = B[i];
+      if(b.t === 'h2'){
+        var t2 = txt(clean(b.h));
+        if(!opt.teacher) skip = isTeacherHead(t2);
+      }
+      if(skip){ i++; continue; }
+      if(b.t === 'li'){
+        var s = '<ul>', lv = 0, qq = !!b.q;
+        while(i < B.length && B[i].t === 'li' && !!B[i].q === qq){
+          var x = B[i], xl = x.lv || 0;
+          if(xl > lv){ s += '<ul>'; lv = xl; } else if(xl < lv){ s += '</ul>'; lv = xl; }
+          var lh = clean(x.h); if(txt(lh)) s += '<li>' + lh + '</li>'; i++;
+        }
+        if(lv) s += '</ul>';
+        s += '</ul>';
+        h += qq ? '<blockquote>' + s + '</blockquote>' : s; continue;
+      }
+      if(b.q && b.t === 'p'){ var s2 = ''; while(i < B.length && B[i].q && B[i].t === 'p'){ var pq = clean(B[i].h); if(txt(pq)) s2 += '<p>' + pq + '</p>'; i++; } if(s2) h += '<blockquote>' + s2 + '</blockquote>'; continue; }
+      if(b.t === 'h2' || b.t === 'h3' || b.t === 'h4'){
+        var hh = clean(b.h);
+        if(/[0-9A-Za-z가-힣]/.test(txt(hh))) h += '<' + b.t + '>' + hh + '</' + b.t + '>';
+        i++; continue;
+      }
+      if(b.t === 'img'){
+        if(opt.img) h += '<figure><img src="' + esc(b.src) + '" alt="" style="width:' + Math.round(Math.min(1, (b.w || 1) * 1.1) * 100) + '%"></figure>';
+        i++; continue;
+      }
+      if(b.t === 'hr'){ i++; continue; }
+      if(b.t === 'table'){ h += '<table>' + b.rows.map(function(r){ return '<tr>' + r.map(function(x){ return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'; i++; continue; }
+      var pp = clean(b.h); if(txt(pp)) h += '<p>' + pp + '</p>'; i++;
+    }
+    return h;
+  }
+  function detailHTML(d){
+    if(!d) return '';
+    var o = '<div class="dx">';
+    if(d.goal) o += '<h2>훈련 목표</h2>' + d.goal.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('');
+    if(d.phases) o += '<h2>단계별 훈련 목표</h2><table>' + d.phases.map(function(p, i){ return '<tr><th>' + (i + 1) + '단계 · ' + esc(p[0]) + '</th><td><b>AI의 역할</b> ' + esc(p[1]) + '<br><b>훈련생 영역</b> ' + esc(p[2]) + '</td></tr>'; }).join('') + '</table>';
+    if(d.tools) o += '<h2>사용 도구</h2><table>' + d.tools.map(function(t){ return '<tr><th>' + esc(t[0]) + '</th><td>' + esc(t[1]) + '</td></tr>'; }).join('') + '</table>';
+    if(d.job) o += '<h2>취업 목표</h2><p>' + esc(d.job) + '</p>';
+    if(d.support) o += '<h2>훈련기관 지원</h2><ul>' + d.support.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+    if(d.background) o += '<h2>과정 개설 배경</h2>' + d.background.map(function(b){ return '<p><b>' + esc(b[0]) + '</b><br>' + esc(b[1]) + '</p>'; }).join('');
+    return o + '</div>';
+  }
+  var DISC = '재직자 할인, 프로모션 할인 등 추가 할인은 개인마다 다르기 때문에 상담 시 정확하게 안내드립니다.';
+  var DISC_G = '국비지원 과정으로 내일배움카드가 필요하며, 지원 자격은 상담 시 정확하게 확인해 드립니다.';
+  function today(){ var d = new Date(); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); }
+
+  function docHTML(c, opt){
+    var facts = (c.facts || []).slice(0, 4);
+    var h = '<article class="doc">';
+    h += '<div class="d-top"><b>AI캠퍼스 · 과정 커리큘럼</b><span>' + esc(MENTOR) + (TEL ? ' · ' + esc(TEL) : '') + '</span></div>';
+    h += '<div class="d-hero' + (c.cover && opt.img ? '' : ' nocv') + '"><div>';
+    h += '<div class="d-dept">' + esc(c.cat === '국비' ? '국비지원' : '일반과정') + ' · ' + esc(c.dept) + '</div>';
+    h += '<h1>' + esc(c.title) + '</h1>';
+    if(c.hook) h += '<p class="d-hook">' + esc(c.hook) + '</p>';
+    h += '</div>' + (c.cover && opt.img ? '<img class="d-cv" src="' + esc(c.cover) + '" alt="">' : '') + '</div>';
+    if(facts.length) h += '<div class="d-facts" style="grid-template-columns:repeat(' + facts.length + ',1fr)">' + facts.map(function(f){ return '<div><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>';
+    if(opt.price && c.price){
+      h += '<div class="d-price"><div><span>' + esc(c.priceLabel || '수강료') + '</span><b>' + esc(c.price) + '</b>' + (c.priceSub ? '<em>' + esc(c.priceSub) + '</em>' : '') + '</div><p>' + (c.cat === '국비' ? DISC_G : DISC) + '</p></div>';
+      if(c.priceItems) h += '<table class="d-items">' + c.priceItems.map(function(r){ return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '<tr class="sum"><td>합계</td><td>' + esc(c.price) + '</td></tr></table>';
+      if(c.perk) h += '<div class="d-perk"><b>' + esc(c.perk) + '</b>' + (c.perkSub ? ' · ' + esc(c.perkSub) : '') + '</div>';
+    }
+    if(c.steps && c.steps.length){
+      h += '<div class="d-sec"><div class="d-lbl">과정 흐름</div><div class="d-steps">' + c.steps.map(function(s, i){
+        return '<div class="d-step"><small>STEP ' + (i + 1) + '</small><b>' + esc(s[0]) + '</b><p>' + esc(s[1]) + '</p></div>';
+      }).join('') + '</div></div>';
+    }
+    if(c.tools && c.tools.length) h += '<div class="d-tg">' + c.tools.map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
+    if(c.note) h += '<p class="d-hook" style="margin-top:10px;font-size:9pt">' + esc(c.note) + '</p>';
+    h += '<div class="d-body">' + detailHTML(c.detail) + bodyHTML(c.body || [], opt) + '</div>';
+    h += '<div class="d-foot"><span>상담 문의 · ' + esc(MENTOR) + (TEL ? ' ' + esc(TEL) : '') + '</span><span>' + today() + ' 기준</span></div>';
+    return h + '</article>';
+  }
+  function opts(){ return { price: $('oPrice').checked, teacher: $('oTeacher').checked, img: $('oImg').checked }; }
+  function byId(id){ for(var i = 0; i < COURSES.length; i++) if(COURSES[i].id === id) return COURSES[i]; return null; }
+
+  // ---------- preview & print ----------
+  function preview(ids){
+    pvIds = ids;
+    var o = opts();
+    $('pvTitle').textContent = ids.length === 1 ? byId(ids[0]).title : ids.length + '개 과정 묶음';
+    $('pvBody').innerHTML = ids.map(function(id){ return '<div class="sheet">' + docHTML(byId(id), o) + '</div>'; }).join('');
+    $('pv').classList.add('on'); document.body.style.overflow = 'hidden';
+  }
+  function closePv(){ $('pv').classList.remove('on'); document.body.style.overflow = ''; }
+
+  function safeName(s){ return String(s).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').slice(0, 80); }
+  function printIds(ids){
+    var o = opts(), root = $('printRoot');
+    root.innerHTML = ids.map(function(id){ return docHTML(byId(id), o); }).join('');
+    var imgs = [].slice.call(root.querySelectorAll('img'));
+    $('loadMsg').textContent = 'PDF 준비 중… 사진을 불러오고 있어요';
+    $('load').classList.add('on');
+    Promise.all(imgs.map(function(im){
+      return new Promise(function(res){
+        if(im.complete && im.naturalWidth) return res();
+        im.onload = res; im.onerror = function(){ var f = im.closest('figure'); (f || im).remove(); res(); };
+      });
+    })).then(function(){
+      $('load').classList.remove('on');
+      var old = document.title;
+      document.title = ids.length === 1 ? 'AI캠퍼스_' + safeName(byId(ids[0]).title) : 'AI캠퍼스_커리큘럼_' + ids.length + '개과정';
+      setTimeout(function(){
+        window.print();
+        setTimeout(function(){ document.title = old; }, 500);
+      }, 120);
+    });
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-d],[data-pv],[data-pdf]');
+    if(!t) return;
+    if(t.dataset.d != null){ dept = t.dataset.d; drawChips(); draw(); }
+    else if(t.dataset.pv){ preview([t.dataset.pv]); }
+    else if(t.dataset.pdf){ printIds([t.dataset.pdf]); }
+  });
+  document.addEventListener('change', function(e){
+    var ck = e.target.dataset && e.target.dataset.ck;
+    if(ck){ sel[ck] = e.target.checked; var card = e.target.closest('.card'); if(card) card.classList.toggle('sel', e.target.checked); syncSel(); }
+    if(e.target.id && /^o(Price|Teacher|Img)$/.test(e.target.id) && $('pv').classList.contains('on')) preview(pvIds);
+  });
+  $('q').addEventListener('input', function(){ q = this.value.trim().toLowerCase(); draw(); });
+  $('bClear').addEventListener('click', function(){ sel = {}; draw(); });
+  $('bMulti').addEventListener('click', function(){
+    var ids = COURSES.filter(function(c){ return sel[c.id]; }).map(function(c){ return c.id; });
+    if(ids.length) preview(ids);
+  });
+  $('pvClose').addEventListener('click', closePv);
+  $('pvPrint').addEventListener('click', function(){ closePv(); printIds(pvIds); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closePv(); });
+
+  load();
+})();
+</script>
+</body>
+</html>
