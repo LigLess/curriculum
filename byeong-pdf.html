@@ -317,7 +317,7 @@ h1,h2,h3{text-wrap:balance}
       + '<input class="ck" type="checkbox" data-ck="' + esc(c.id) + '"' + (sel[c.id] ? ' checked' : '') + ' aria-label="' + esc(c.title) + ' 선택">'
       + '<div class="th">' + th + '</div>'
       + '<div class="nm"><h3>' + esc(c.title) + '</h3><p>' + (c.cat === '국비' ? '<span class="k">국비지원</span> · ' : '') + esc(facts) + '</p></div>'
-      + '<div class="pr"><b>' + esc(c.price || '') + '</b><small>' + esc(c.priceLabel || '') + '</small></div>'
+      + '<div class="pr"><b style="font-size:14px">상담 시 자세히 안내</b><small>수강료</small></div>'
       + '<div class="act"><button class="b" type="button" data-pv="' + esc(c.id) + '">미리보기</button>'
       + '<button class="b dk" type="button" data-pdf="' + esc(c.id) + '">' + DL + 'PDF</button></div></li>';
   }
@@ -407,9 +407,8 @@ h1,h2,h3{text-wrap:balance}
     if(c.hook) h += '<p class="d-hook">' + esc(c.hook) + '</p>';
     h += '</div>' + (c.cover && opt.img ? '<img class="d-cv" src="' + esc(c.cover) + '" alt="">' : '') + '</div>';
     if(facts.length) h += '<div class="d-facts" style="grid-template-columns:repeat(' + facts.length + ',1fr)">' + facts.map(function(f){ return '<div><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>';
-    if(opt.price && c.price){
-      h += '<div class="d-price"><div><span>' + esc(c.priceLabel || '수강료') + '</span><b>' + esc(c.price) + '</b>' + (c.priceSub ? '<em>' + esc(c.priceSub) + '</em>' : '') + '</div><p>' + (c.cat === '국비' ? DISC_G : DISC) + '</p></div>';
-      if(c.priceItems) h += '<table class="d-items">' + c.priceItems.map(function(r){ return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '<tr class="sum"><td>합계</td><td>' + esc(c.price) + '</td></tr></table>';
+    if(opt.price){
+      h += '<div class="d-price"><div><span>수강료</span><b style="font-size:13pt">상담 시 자세히 안내</b></div><p>' + (c.cat === '국비' ? DISC_G : DISC) + '</p></div>';
       if(c.perk) h += '<div class="d-perk"><b>' + esc(c.perk) + '</b>' + (c.perkSub ? ', ' + esc(c.perkSub) : '') + '</div>';
     }
     if(c.steps && c.steps.length){
