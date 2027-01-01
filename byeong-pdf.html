@@ -434,6 +434,13 @@ h1,h2,h3{text-wrap:balance}
     $('pvBody').scrollTop = 0;
   }
   function closePv(){ $('pv').classList.remove('on'); document.body.style.overflow = ''; }
+  /* KAIA 시간표 알약 안에서 열렸으면 인쇄 창 대신 바로 PDF 파일로 저장해요 (알약에는 브라우저 인쇄 미리보기가 없어서) */
+  function shell(){ try{ if(window.kaiaShell && window.kaiaShell.pdfHtml) return window.kaiaShell; if(window.parent !== window && window.parent.kaiaShell && window.parent.kaiaShell.pdfHtml) return window.parent.kaiaShell; }catch(e){} return null; }
+  function savePdf(name){
+    var K = shell(); if(!K){ window.print(); return; }
+    var html = '<!doctype html>' + document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<head>/i, '<head><base href="' + location.href.replace(/[^\/]*$/, '') + '">');
+    K.pdfHtml(html, name + '.pdf').then(function(r){ if(r && r.err) alert('PDF를 만들지 못했어요: ' + r.err); });
+  }
   function safeName(s){ return String(s).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').slice(0, 80); }
   function printIds(ids){
     var o = opts(), root = $('printRoot');
@@ -450,7 +457,7 @@ h1,h2,h3{text-wrap:balance}
       $('load').classList.remove('on');
       var old = document.title;
       document.title = ids.length === 1 ? 'AI캠퍼스_' + safeName(byId(ids[0]).title) : 'AI캠퍼스_커리큘럼_' + ids.length + '개과정';
-      setTimeout(function(){ window.print(); setTimeout(function(){ document.title = old; }, 500); }, 120);
+      setTimeout(function(){ savePdf(document.title); setTimeout(function(){ document.title = old; }, 500); }, 120);
     });
   }
 
